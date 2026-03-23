@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Cloud SCC — Visual Expert Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #050a14;
+    --surface: #0b1628;
+    --surface2: #0f1f38;
+    --border: #1a3a5c;
+    --blue: #1a73e8;
+    --blue-glow: #1a73e840;
+    --cyan: #00bcd4;
+    --green: #34a853;
+    --yellow: #fbbc04;
+    --orange: #ff6d00;
+    --red: #ea4335;
+    --purple: #9c27b0;
+    --text: #e8f0fe;
+    --text-dim: #8aa0c0;
+    --critical: #ff1744;
+    --high: #ff6d00;
+    --medium: #fbbc04;
+    --low: #34a853;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(26,115,232,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,115,232,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    padding: 48px 0 32px;
+    text-align: center;
+    position: relative;
+  }
+
+  .header-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #1a73e820, #00bcd420);
+    border: 1px solid #1a73e850;
+    color: var(--cyan);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  header h1 {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 600;
+    background: linear-gradient(135deg, #e8f0fe, #1a73e8, #00bcd4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  header p {
+    color: var(--text-dim);
+    font-size: 16px;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin: 32px 0 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { border-color: var(--blue); color: var(--text); }
+  .tab.active {
+    background: linear-gradient(135deg, #1a73e820, #1a73e810);
+    border-color: var(--blue);
+    color: #4fc3f7;
+  }
+
+  /* SECTIONS */
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ARCHITECTURE DIAGRAM */
+  .arch-diagram {
+    position: relative;
+    margin: 16px 0 32px;
+  }
+
+  .arch-svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--blue); }
+
+  .card-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card-desc {
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+
+  /* SOURCE CARDS */
+  .source-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .source-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .source-card.sha::before { background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+  .source-card.etd::before { background: linear-gradient(90deg, var(--red), var(--purple)); }
+  .source-card.ctd::before { background: linear-gradient(90deg, var(--cyan), var(--blue)); }
+  .source-card.vmtd::before { background: linear-gradient(90deg, var(--green), var(--cyan)); }
+  .source-card.wss::before { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+  .source-card.rvd::before { background: linear-gradient(90deg, var(--orange), var(--red)); }
+  .source-card.custom::before { background: linear-gradient(90deg, #9e9e9e, #616161); }
+
+  .source-card:hover {
+    transform: translateY(-2px);
+    border-color: #1a73e860;
+    box-shadow: 0 8px 32px #1a73e820;
+  }
+
+  .source-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .source-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .source-card.sha .source-name { color: var(--yellow); }
+  .source-card.etd .source-name { color: var(--red); }
+  .source-card.ctd .source-name { color: var(--cyan); }
+  .source-card.vmtd .source-name { color: var(--green); }
+  .source-card.wss .source-name { color: #ab47bc; }
+  .source-card.rvd .source-name { color: var(--orange); }
+  .source-card.custom .source-name { color: #9e9e9e; }
+
+  .source-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; margin-bottom: 12px; }
+
+  .source-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .tag-scan { background: #1a3a5c; color: #4fc3f7; }
+  .tag-rt { background: #1a2a1a; color: #81c784; }
+  .tag-std { background: #2a2a1a; color: #fff176; }
+  .tag-prem { background: #2a1a1a; color: #ef9a9a; }
+
+  /* FINDING ANATOMY */
+  .finding-json {
+    background: #000d1a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    line-height: 1.9;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .json-key { color: #81c784; }
+  .json-str { color: #ffcc80; }
+  .json-num { color: #80cbc4; }
+  .json-bool { color: #cf9fff; }
+  .json-comment { color: #546e7a; font-style: italic; }
+  .json-highlight {
+    background: #1a73e815;
+    border-left: 2px solid var(--blue);
+    padding-left: 8px;
+    margin-left: -8px;
+    display: block;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .json-highlight:hover { background: #1a73e825; }
+
+  /* SEVERITY BARS */
+  .severity-section { margin-bottom: 32px; }
+
+  .severity-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .severity-row:hover { border-color: var(--border); background: var(--surface); }
+
+  .sev-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    min-width: 80px;
+    text-align: center;
+  }
+
+  .sev-critical { background: #ff174420; color: var(--critical); border: 1px solid var(--critical); }
+  .sev-high { background: #ff6d0020; color: var(--high); border: 1px solid var(--high); }
+  .sev-medium { background: #fbbc0420; color: var(--medium); border: 1px solid var(--medium); }
+  .sev-low { background: #34a85320; color: var(--low); border: 1px solid var(--low); }
+
+  .sev-bar-wrap { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; }
+  .sev-bar { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  .sev-bar.critical { background: linear-gradient(90deg, var(--critical), #ff6584); width: 100%; }
+  .sev-bar.high { background: linear-gradient(90deg, var(--high), #ffab40); width: 80%; }
+  .sev-bar.medium { background: linear-gradient(90deg, var(--medium), #ffe082); width: 55%; }
+  .sev-bar.low { background: linear-gradient(90deg, var(--low), #81c784); width: 30%; }
+
+  .sev-sla { font-size: 12px; color: var(--text-dim); min-width: 100px; text-align: right; }
+  .sev-desc { font-size: 13px; color: var(--text-dim); flex: 2; }
+
+  /* FINDING LIFECYCLE */
+  .lifecycle-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 24px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .lifecycle-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 140px;
+    position: relative;
+  }
+
+  .lifecycle-node.active-node { border-color: var(--green); background: #34a85310; }
+  .lifecycle-node.inactive-node { border-color: #546e7a; background: #0f1f38; }
+  .lifecycle-node.muted-node { border-color: #9c27b0; background: #9c27b010; }
+
+  .lifecycle-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .active-node .lifecycle-label { color: var(--green); }
+  .inactive-node .lifecycle-label { color: #546e7a; }
+  .muted-node .lifecycle-label { color: #ce93d8; }
+
+  .lifecycle-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+
+  .lifecycle-arrow {
+    font-size: 20px;
+    color: var(--border);
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  /* FINDING CLASS TABLE */
+  .class-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+  .class-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--cyan);
+    text-align: left;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+  }
+
+  .class-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid #1a3a5c30;
+    vertical-align: top;
+  }
+
+  .class-table tr:hover td { background: var(--surface2); }
+
+  .class-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* MUTE DIAGRAM */
+  .mute-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .mute-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .mute-card h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #ce93d8;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .mute-card p { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+
+  /* NOTIFICATION PIPELINE */
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 24px 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .pipeline-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    min-width: 130px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .pipeline-icon { font-size: 24px; margin-bottom: 8px; }
+  .pipeline-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .pipeline-desc { font-size: 11px; color: var(--text-dim); }
+
+  .pipeline-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    color: var(--blue);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* IAM TABLE */
+  .iam-table { width: 100%; border-collapse: collapse; }
+  .iam-table th {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    text-align: left;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .iam-table td {
+    padding: 10px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid #1a3a5c20;
+    vertical-align: middle;
+  }
+
+  .iam-table tr:hover td { background: var(--surface2); }
+
+  .iam-role {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #80cbc4;
+  }
+
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin: 2px; }
+  .dot.yes { background: var(--green); }
+  .dot.no { background: #37474f; }
+  .dot-wrap { display: flex; justify-content: center; }
+
+  /* NUANCES LIST */
+  .nuance-list { list-style: none; }
+  .nuance-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    transition: border-left-color 0.2s;
+  }
+
+  .nuance-item:hover { border-left-color: var(--cyan); }
+
+  .nuance-item strong { color: var(--text); }
+
+  .nuance-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--blue);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-header h2 {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* TOOLTIP */
+  .tooltip-wrap { position: relative; display: inline-block; }
+  .tooltip-content {
+    display: none;
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0b1628;
+    border: 1px solid var(--blue);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text);
+    width: 200px;
+    text-align: left;
+    z-index: 100;
+    line-height: 1.5;
+  }
+
+  .tooltip-wrap:hover .tooltip-content { display: block; }
+
+  /* ARCH VISUAL */
+  .arch-visual {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .arch-visual::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, #1a73e810, transparent 70%);
+    pointer-events: none;
+  }
+
+  .arch-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .arch-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 12px;
+    text-align: center;
+    min-width: 100px;
+    transition: all 0.2s;
+  }
+
+  .arch-box:hover { border-color: var(--blue); transform: scale(1.02); }
+
+  .arch-box.primary {
+    background: linear-gradient(135deg, #1a73e820, #00bcd415);
+    border-color: var(--blue);
+    color: #4fc3f7;
+    font-weight: 600;
+  }
+
+  .arch-box .box-icon { font-size: 18px; margin-bottom: 4px; }
+  .arch-box .box-label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  .arch-vline {
+    width: 1px;
+    height: 24px;
+    background: linear-gradient(to bottom, var(--border), transparent);
+    margin: 0 auto;
+  }
+
+  .arch-hline {
+    height: 1px;
+    background: var(--border);
+    flex: 1;
+    max-width: 40px;
+  }
+
+  .arch-center-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--cyan);
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  /* SCROLL TO TOP */
+  .scroll-hint {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 12px;
+    padding: 20px 0 40px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .mute-flow { grid-template-columns: 1fr; }
+    .lifecycle-flow { flex-direction: column; }
+    .lifecycle-arrow { transform: rotate(90deg); }
+    .pipeline { flex-direction: column; align-items: stretch; }
+    .pipeline-arrow { transform: rotate(90deg); width: 100%; display: flex; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-badge">☁ Google Cloud Security</div>
+    <h1>Security Command Center<br>Complete Expert Guide</h1>
+    <p>Architecture, Sources, Findings, Lifecycle, IAM, Notifications — everything you need to master SCC</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showSection('architecture')">🏗 Architecture</button>
+    <button class="tab" onclick="showSection('sources')">🔍 Sources</button>
+    <button class="tab" onclick="showSection('findings')">📋 Findings Anatomy</button>
+    <button class="tab" onclick="showSection('lifecycle')">🔄 Lifecycle & States</button>
+    <button class="tab" onclick="showSection('severity')">🚨 Severity</button>
+    <button class="tab" onclick="showSection('mute')">🔇 Muting</button>
+    <button class="tab" onclick="showSection('notifications')">📣 Notifications</button>
+    <button class="tab" onclick="showSection('iam')">🔐 IAM Roles</button>
+    <button class="tab" onclick="showSection('nuances')">💡 Nuances</button>
+  </div>
+
+  <!-- ARCHITECTURE -->
+  <div id="section-architecture" class="section active">
+    <div class="section-header">
+      <h2>SCC Architecture Overview</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="arch-visual">
+      <div class="arch-center-label">GCP Resources & Services</div>
+      <div class="arch-row">
+        <div class="arch-box"><div class="box-icon">💻</div>Compute<div class="box-label">VMs, GKE</div></div>
+        <div class="arch-box"><div class="box-icon">🗄️</div>Storage<div class="box-label">GCS, SQL</div></div>
+        <div class="arch-box"><div class="box-icon">🔑</div>IAM<div class="box-label">Policies, SAs</div></div>
+        <div class="arch-box"><div class="box-icon">🌐</div>Network<div class="box-label">VPC, Firewall</div></div>
+        <div class="arch-box"><div class="box-icon">📊</div>Logging<div class="box-label">Audit, Flow</div></div>
+      </div>
+      <div class="arch-vline"></div>
+
+      <div class="arch-center-label">Detection Layer</div>
+      <div class="arch-row">
+        <div class="arch-box" style="border-color: #fbbc04; color: #fbbc04;">
+          <div class="box-icon">🛡</div>SHA
+          <div class="box-label">Config Checks</div>
+        </div>
+        <div class="arch-box" style="border-color: #ea4335; color: #ea4335;">
+          <div class="box-icon">⚡</div>ETD
+          <div class="box-label">Threat Intel</div>
+        </div>
+        <div class="arch-box" style="border-color: #00bcd4; color: #00bcd4;">
+          <div class="box-icon">🐳</div>CTD
+          <div class="box-label">Container Runtime</div>
+        </div>
+        <div class="arch-box" style="border-color: #34a853; color: #34a853;">
+          <div class="box-icon">🖥</div>VMTD
+          <div class="box-label">Hypervisor Memory</div>
+        </div>
+        <div class="arch-box" style="border-color: #9c27b0; color: #9c27b0;">
+          <div class="box-icon">🌍</div>WSS
+          <div class="box-label">Web App DAST</div>
+        </div>
+        <div class="arch-box" style="border-color: #ff6d00; color: #ff6d00;">
+          <div class="box-icon">🔎</div>RVD
+          <div class="box-label">Network Scan</div>
+        </div>
+        <div class="arch-box" style="border-color: #607d8b; color: #90a4ae;">
+          <div class="box-icon">⚙️</div>Custom
+          <div class="box-label">Your Sources</div>
+        </div>
+      </div>
+      <div class="arch-vline"></div>
+
+      <div class="arch-center-label">Core Platform</div>
+      <div class="arch-row">
+        <div class="arch-box primary" style="min-width: 300px; padding: 16px 24px;">
+          <div class="box-icon">🔭</div>
+          <strong>Security Command Center</strong>
+          <div class="box-label">Findings Aggregation · Asset Inventory · Risk Scoring · Posture</div>
+        </div>
+      </div>
+      <div class="arch-vline"></div>
+
+      <div class="arch-center-label">Outputs & Integrations</div>
+      <div class="arch-row">
+        <div class="arch-box"><div class="box-icon">📨</div>Pub/Sub<div class="box-label">Notifications</div></div>
+        <div class="arch-box"><div class="box-icon">📊</div>BigQuery<div class="box-label">Export & Analytics</div></div>
+        <div class="arch-box"><div class="box-icon">📜</div>Chronicle<div class="box-label">SIEM</div></div>
+        <div class="arch-box"><div class="box-icon">🎫</div>JIRA/PD<div class="box-label">Ticketing</div></div>
+        <div class="arch-box"><div class="box-icon">🖥</div>Console<div class="box-label">Dashboard UI</div></div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">📦 Assets</div>
+        <div class="card-desc">Real-time inventory of all GCP resources, powered by Cloud Asset Inventory (CAI). Tracks metadata, IAM policies, and change history. You can add <strong>security marks</strong> (key-value) to any asset for custom classification.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔍 Sources</div>
+        <div class="card-desc">The engines that produce findings. Each source scans resources differently — batch vs real-time, configuration vs runtime. Google provides 6 built-in sources; you can also register custom sources via the API.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 Findings</div>
+        <div class="card-desc">Structured security issues produced by sources. Each finding has a severity, class, state, MITRE ATT&CK mapping, compliance mapping, and rich metadata. Findings are never deleted — they go ACTIVE or INACTIVE.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠️ Tier Comparison — Standard vs Premium vs Enterprise</div>
+      <table style="width:100%; border-collapse:collapse; font-size: 13px; margin-top: 8px;">
+        <tr>
+          <th style="text-align:left; padding: 8px; color: var(--cyan); font-family: Space Mono; font-size: 10px; border-bottom: 1px solid var(--border);">FEATURE</th>
+          <th style="text-align:center; padding: 8px; color: var(--text-dim); font-family: Space Mono; font-size: 10px; border-bottom: 1px solid var(--border);">STANDARD</th>
+          <th style="text-align:center; padding: 8px; color: var(--yellow); font-family: Space Mono; font-size: 10px; border-bottom: 1px solid var(--border);">PREMIUM</th>
+          <th style="text-align:center; padding: 8px; color: var(--cyan); font-family: Space Mono; font-size: 10px; border-bottom: 1px solid var(--border);">ENTERPRISE</th>
+        </tr>
+        <tr><td style="padding: 8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">Security Health Analytics</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20;">Partial</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--green);">✓ Full</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--green);">✓ Full</td></tr>
+        <tr><td style="padding: 8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">Event Threat Detection</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: #546e7a;">✗</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--green);">✓</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--green);">✓</td></tr>
+        <tr><td style="padding: 8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">Container / VM Threat Detection</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: #546e7a;">✗</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--green);">✓</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--green);">✓</td></tr>
+        <tr><td style="padding: 8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">Attack Path Simulation</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: #546e7a;">✗</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--green);">✓</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--green);">✓</td></tr>
+        <tr><td style="padding: 8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">Multicloud (AWS/Azure)</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: #546e7a;">✗</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: #546e7a;">✗</td><td style="text-align:center; padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--green);">✓</td></tr>
+        <tr><td style="padding: 8px; color: var(--text-dim);">Pricing</td><td style="text-align:center; padding:8px; color: var(--green);">Free</td><td style="text-align:center; padding:8px; color: var(--yellow);">Per resource</td><td style="text-align:center; padding:8px; color: var(--cyan);">Custom</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- SOURCES -->
+  <div id="section-sources" class="section">
+    <div class="section-header">
+      <h2>Detection Sources</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="source-card sha">
+        <span class="source-icon">🛡</span>
+        <div class="source-name">SHA — Security Health Analytics</div>
+        <div class="source-desc">Batch scans GCP resources against CIS benchmarks and Google best practices. Covers IAM, Compute, Storage, SQL, GKE, KMS, Logging, and Network. ~150+ detectors in Premium.</div>
+        <div class="source-tags">
+          <span class="tag tag-scan">Batch · 12–24h</span>
+          <span class="tag tag-std">Standard (partial)</span>
+          <span class="tag tag-prem">Premium (full)</span>
+        </div>
+      </div>
+
+      <div class="source-card etd">
+        <span class="source-icon">⚡</span>
+        <div class="source-name">ETD — Event Threat Detection</div>
+        <div class="source-desc">Analyzes Cloud Logging streams in real-time. Detects cryptomining, data exfiltration, privilege escalation, leaked credentials on GitHub, lateral movement, and brute force attacks.</div>
+        <div class="source-tags">
+          <span class="tag tag-rt">Real-time</span>
+          <span class="tag tag-prem">Premium only</span>
+        </div>
+      </div>
+
+      <div class="source-card ctd">
+        <span class="source-icon">🐳</span>
+        <div class="source-name">CTD — Container Threat Detection</div>
+        <div class="source-desc">Kernel-level eBPF agent on GKE nodes. Detects reverse shells, unexpected binary execution, container escape attempts, and malicious kubectl exec sessions.</div>
+        <div class="source-tags">
+          <span class="tag tag-rt">Real-time</span>
+          <span class="tag tag-prem">Premium only</span>
+        </div>
+      </div>
+
+      <div class="source-card vmtd">
+        <span class="source-icon">🖥</span>
+        <div class="source-name">VMTD — VM Threat Detection</div>
+        <div class="source-desc">Hypervisor-level agentless memory scanning. Detects cryptomining malware and rootkits by scanning VM memory from outside the VM — cannot be evaded by in-guest defense disabling.</div>
+        <div class="source-tags">
+          <span class="tag tag-scan">Periodic scan</span>
+          <span class="tag tag-prem">Premium only</span>
+        </div>
+      </div>
+
+      <div class="source-card wss">
+        <span class="source-icon">🌍</span>
+        <div class="source-name">WSS — Web Security Scanner</div>
+        <div class="source-desc">DAST tool that crawls public-facing web apps. Detects XSS, mixed content, insecure JS libraries, clear-text passwords. Only scans publicly accessible URLs.</div>
+        <div class="source-tags">
+          <span class="tag tag-scan">Scheduled</span>
+          <span class="tag tag-prem">Managed: Premium</span>
+        </div>
+      </div>
+
+      <div class="source-card rvd">
+        <span class="source-icon">🔎</span>
+        <div class="source-name">RVD — Rapid Vulnerability Detection</div>
+        <div class="source-desc">Agentless network-level vulnerability scanner. Probes externally exposed services for known exploitable software versions and default/weak credentials.</div>
+        <div class="source-tags">
+          <span class="tag tag-scan">Scheduled</span>
+          <span class="tag tag-prem">Premium only</span>
+        </div>
+      </div>
+
+      <div class="source-card custom">
+        <span class="source-icon">⚙️</span>
+        <div class="source-name">Custom Sources</div>
+        <div class="source-desc">Register your own source via SCC API. Push findings from OPA/Config Validator, Forseti, internal compliance tools, or any custom scanner. You define category, severity, and source properties.</div>
+        <div class="source-tags">
+          <span class="tag tag-scan">Any schedule</span>
+          <span class="tag tag-std">All tiers</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧪 ETD — Key Detection Categories</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px;">
+        <div style="background: var(--surface2); border-radius: 8px; padding: 12px; font-size: 12px;">
+          <div style="color: var(--red); font-weight: 600; margin-bottom: 4px;">💰 Cryptomining</div>
+          <div style="color: var(--text-dim);">Known mining pool communication via VPC Flow Logs</div>
+        </div>
+        <div style="background: var(--surface2); border-radius: 8px; padding: 12px; font-size: 12px;">
+          <div style="color: var(--orange); font-weight: 600; margin-bottom: 4px;">📤 Data Exfiltration</div>
+          <div style="color: var(--text-dim);">Large GCS export to external destinations</div>
+        </div>
+        <div style="background: var(--surface2); border-radius: 8px; padding: 12px; font-size: 12px;">
+          <div style="color: var(--yellow); font-weight: 600; margin-bottom: 4px;">🔑 Leaked SA Credential</div>
+          <div style="color: var(--text-dim);">SA key found on GitHub or leak databases</div>
+        </div>
+        <div style="background: var(--surface2); border-radius: 8px; padding: 12px; font-size: 12px;">
+          <div style="color: var(--purple); font-weight: 600; margin-bottom: 4px;">⬆️ Privilege Escalation</div>
+          <div style="color: var(--text-dim);">Admin SA creation, role binding changes</div>
+        </div>
+        <div style="background: var(--surface2); border-radius: 8px; padding: 12px; font-size: 12px;">
+          <div style="color: var(--cyan); font-weight: 600; margin-bottom: 4px;">↔️ Lateral Movement</div>
+          <div style="color: var(--text-dim);">SA impersonation across projects</div>
+        </div>
+        <div style="background: var(--surface2); border-radius: 8px; padding: 12px; font-size: 12px;">
+          <div style="color: var(--green); font-weight: 600; margin-bottom: 4px;">🔐 Brute Force</div>
+          <div style="color: var(--text-dim);">SSH brute force from external IPs</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINDINGS ANATOMY -->
+  <div id="section-findings" class="section">
+    <div class="section-header">
+      <h2>Finding Anatomy</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p style="color: var(--text-dim); font-size: 14px; margin-bottom: 16px;">Every finding is a structured JSON object. Hover over highlighted fields to learn more.</p>
+
+    <div class="finding-json">
+<span class="json-comment">// SCC Finding — complete structure with annotations</span>
+{
+  <span class="json-key">"name"</span>: <span class="json-str">"organizations/123/sources/456/findings/<b>abc123</b>"</span>,
+  <span class="json-comment">// Stable, immutable identifier. Never changes after creation.</span>
+
+  <span class="json-key">"resourceName"</span>: <span class="json-str">"//storage.googleapis.com/projects/my-proj/buckets/my-bucket"</span>,
+  <span class="json-comment">// CAI format resource. The GCP resource this finding is about.</span>
+
+  <span class="json-key">"state"</span>: <span class="json-str">"ACTIVE"</span>,             <span class="json-comment">// ACTIVE | INACTIVE — never deleted</span>
+  <span class="json-key">"category"</span>: <span class="json-str">"PUBLIC_BUCKET_ACL"</span>,   <span class="json-comment">// Source-specific string identifier</span>
+  <span class="json-key">"severity"</span>: <span class="json-str">"HIGH"</span>,              <span class="json-comment">// CRITICAL | HIGH | MEDIUM | LOW</span>
+  <span class="json-key">"findingClass"</span>: <span class="json-str">"MISCONFIGURATION"</span>, <span class="json-comment">// See 6 classes below</span>
+
+  <span class="json-key">"eventTime"</span>: <span class="json-str">"2024-03-10T08:32:00Z"</span>,
+  <span class="json-comment">// When the issue was detected. For threats: when attack happened.</span>
+
+  <span class="json-key">"createTime"</span>: <span class="json-str">"2024-03-10T08:32:00Z"</span>,
+  <span class="json-comment">// When this record was first created in SCC. May differ from eventTime.</span>
+
+  <span class="json-key">"sourceProperties"</span>: {
+    <span class="json-comment">// Freeform. Each source has its own schema. Richest diagnostic data.</span>
+    <span class="json-key">"ReactivationCount"</span>: <span class="json-str">"2"</span>,
+    <span class="json-key">"Recommendation"</span>: <span class="json-str">"Remove allUsers from bucket IAM..."</span>
+  },
+
+  <span class="json-key">"securityMarks"</span>: {
+    <span class="json-comment">// User-defined KV tags. Persist across state changes. For workflow tracking.</span>
+    <span class="json-key">"marks"</span>: { <span class="json-key">"reviewed"</span>: <span class="json-str">"true"</span>, <span class="json-key">"ticket"</span>: <span class="json-str">"JIRA-4892"</span> }
+  },
+
+  <span class="json-key">"mitreAttack"</span>: {
+    <span class="json-comment">// Threat findings include MITRE ATT&CK mapping</span>
+    <span class="json-key">"primaryTactic"</span>: <span class="json-str">"COLLECTION"</span>,
+    <span class="json-key">"primaryTechniques"</span>: [<span class="json-str">"T1530"</span>]
+  },
+
+  <span class="json-key">"compliances"</span>: [
+    <span class="json-comment">// Informational mapping to compliance standards</span>
+    { <span class="json-key">"standard"</span>: <span class="json-str">"CIS GCP"</span>, <span class="json-key">"version"</span>: <span class="json-str">"1.3"</span>, <span class="json-key">"ids"</span>: [<span class="json-str">"5.1"</span>] }
+  ],
+
+  <span class="json-key">"mute"</span>: <span class="json-str">"UNMUTED"</span>,        <span class="json-comment">// MUTED | UNMUTED | UNDEFINED</span>
+  <span class="json-key">"description"</span>: <span class="json-str">"The bucket my-bucket is publicly accessible..."</span>,
+  <span class="json-key">"nextSteps"</span>: <span class="json-str">"Remove allUsers from IAM bindings..."</span>
+}
+    </div>
+
+    <div style="margin-top: 24px;">
+      <div class="card-title" style="margin-bottom: 12px;">📂 Finding Classes — 6 Types</div>
+      <table class="class-table">
+        <tr>
+          <th>Class</th>
+          <th>Description</th>
+          <th>Primary Sources</th>
+        </tr>
+        <tr>
+          <td><span class="class-badge" style="background: #ff6d0020; color: var(--orange); border: 1px solid var(--orange);">MISCONFIGURATION</span></td>
+          <td style="color: var(--text-dim);">Wrong or unsafe configuration of a GCP resource (e.g., public bucket, open firewall)</td>
+          <td style="color: var(--text-dim); font-size: 12px;">SHA, Config Validator, OPA</td>
+        </tr>
+        <tr>
+          <td><span class="class-badge" style="background: #ea433520; color: var(--red); border: 1px solid var(--red);">VULNERABILITY</span></td>
+          <td style="color: var(--text-dim);">Known CVEs, unpatched software, weak crypto found in running workloads</td>
+          <td style="color: var(--text-dim); font-size: 12px;">RVD, WSS, Container Analysis</td>
+        </tr>
+        <tr>
+          <td><span class="class-badge" style="background: #9c27b020; color: #ce93d8; border: 1px solid #9c27b0;">THREAT</span></td>
+          <td style="color: var(--text-dim);">Active attack or suspicious behavior detected in real-time</td>
+          <td style="color: var(--text-dim); font-size: 12px;">ETD, CTD, VMTD</td>
+        </tr>
+        <tr>
+          <td><span class="class-badge" style="background: #00bcd420; color: var(--cyan); border: 1px solid var(--cyan);">OBSERVATION</span></td>
+          <td style="color: var(--text-dim);">Informational, non-actionable. Useful for audit trails (e.g., "SA key created")</td>
+          <td style="color: var(--text-dim); font-size: 12px;">ETD, Custom</td>
+        </tr>
+        <tr>
+          <td><span class="class-badge" style="background: #1a73e820; color: #4fc3f7; border: 1px solid var(--blue);">POSTURE_VIOLATION</span></td>
+          <td style="color: var(--text-dim);">Drift from a defined Security Posture document</td>
+          <td style="color: var(--text-dim); font-size: 12px;">Security Posture service</td>
+        </tr>
+        <tr>
+          <td><span class="class-badge" style="background: #54647020; color: #90a4ae; border: 1px solid #546e7a;">ERROR</span></td>
+          <td style="color: var(--text-dim);">A detection source encountered an internal error while scanning</td>
+          <td style="color: var(--text-dim); font-size: 12px;">Any source</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- LIFECYCLE -->
+  <div id="section-lifecycle" class="section">
+    <div class="section-header">
+      <h2>Finding Lifecycle & States</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="lifecycle-flow">
+      <div class="lifecycle-node" style="border-color: var(--blue);">
+        <div class="lifecycle-label" style="color: var(--blue);">DETECTED</div>
+        <div class="lifecycle-desc">Source finds issue.<br>Finding record created.</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-node active-node">
+        <div class="lifecycle-label">ACTIVE</div>
+        <div class="lifecycle-desc">Issue exists.<br>Visible in dashboard.</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-node" style="border-color: #fbbc04; background: #fbbc0410;">
+        <div class="lifecycle-label" style="color: var(--yellow);">MUTED</div>
+        <div class="lifecycle-desc">Suppressed but<br>still stored.</div>
+      </div>
+      <div class="lifecycle-arrow">↔</div>
+      <div class="lifecycle-node inactive-node">
+        <div class="lifecycle-label">INACTIVE</div>
+        <div class="lifecycle-desc">Issue resolved.<br>Record preserved.</div>
+      </div>
+      <div class="lifecycle-arrow">→</div>
+      <div class="lifecycle-node active-node">
+        <div class="lifecycle-label">ACTIVE again</div>
+        <div class="lifecycle-desc">Issue reappears.<br>Same finding ID.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="border-left: 3px solid var(--green);">
+        <div class="card-title" style="color: var(--green);">ACTIVE State</div>
+        <div class="card-desc">The finding condition currently exists. For misconfigurations (SHA): the resource still has the bad config. For threats (ETD): the event occurred and hasn't been closed. <br><br><strong>Misconfigurations auto-resolve</strong> when fixed (SHA re-scans and marks INACTIVE). Takes up to 24h.</div>
+      </div>
+      <div class="card" style="border-left: 3px solid #546e7a;">
+        <div class="card-title" style="color: #90a4ae;">INACTIVE State</div>
+        <div class="card-desc">The condition no longer exists or the finding has been manually closed. <strong>Records are never deleted.</strong><br><br><strong>Threat findings (ETD/CTD/VMTD) NEVER auto-resolve</strong> — they are point-in-time events and must be manually set to INACTIVE.</div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--blue);">
+      <div class="card-title">🔁 Reactivation Behavior</div>
+      <div class="card-desc">If a finding goes INACTIVE (resource was fixed) and then the same condition reappears, SCC does <strong>not</strong> create a new finding. It <strong>reactivates the same finding</strong> (same ID, updated eventTime). The <code style="background: var(--surface2); padding: 2px 6px; border-radius: 4px; color: #80cbc4; font-size: 12px;">sourceProperties.ReactivationCount</code> field increments each time. This is key for tracking recurring issues in ticketing systems.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔍 Filter Syntax for State Queries</div>
+      <div style="background: #000d1a; border-radius: 8px; padding: 16px; font-family: Space Mono; font-size: 12px; margin-top: 8px; line-height: 2;">
+        <span style="color: #546e7a;"># All active findings</span><br>
+        <span style="color: #81c784;">state</span>=<span style="color: #ffcc80;">"ACTIVE"</span><br><br>
+        <span style="color: #546e7a;"># Active + unmuted (what you actually see in dashboard)</span><br>
+        <span style="color: #81c784;">state</span>=<span style="color: #ffcc80;">"ACTIVE"</span> AND <span style="color: #81c784;">mute</span>=<span style="color: #ffcc80;">"UNMUTED"</span><br><br>
+        <span style="color: #546e7a;"># See muted findings too</span><br>
+        <span style="color: #81c784;">state</span>=<span style="color: #ffcc80;">"ACTIVE"</span> AND <span style="color: #81c784;">mute</span>=<span style="color: #ffcc80;">"MUTED"</span><br><br>
+        <span style="color: #546e7a;"># Reactivated findings (recurring)</span><br>
+        <span style="color: #81c784;">source_properties.ReactivationCount</span> > <span style="color: #80cbc4;">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEVERITY -->
+  <div id="section-severity" class="section">
+    <div class="section-header">
+      <h2>Severity Levels</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="severity-section">
+      <div class="severity-row">
+        <span class="sev-badge sev-critical">CRITICAL</span>
+        <div class="sev-desc">Immediate threat to confidentiality, integrity, or availability. Active exploitation likely or in progress.</div>
+        <div class="sev-bar-wrap"><div class="sev-bar critical"></div></div>
+        <div class="sev-sla">SLA: &lt; 4 hrs</div>
+      </div>
+      <div class="severity-row">
+        <span class="sev-badge sev-high">HIGH</span>
+        <div class="sev-desc">Significant risk. Likely exploitable by an attacker with moderate skill. Must be addressed quickly.</div>
+        <div class="sev-bar-wrap"><div class="sev-bar high"></div></div>
+        <div class="sev-sla">SLA: &lt; 24 hrs</div>
+      </div>
+      <div class="severity-row">
+        <span class="sev-badge sev-medium">MEDIUM</span>
+        <div class="sev-desc">Risk present but requires additional steps or conditions to exploit. Defense-in-depth concern.</div>
+        <div class="sev-bar-wrap"><div class="sev-bar medium"></div></div>
+        <div class="sev-sla">SLA: &lt; 7 days</div>
+      </div>
+      <div class="severity-row">
+        <span class="sev-badge sev-low">LOW</span>
+        <div class="sev-desc">Minor risk. Informational or best-practice improvement. Low likelihood of direct exploitation.</div>
+        <div class="sev-bar-wrap"><div class="sev-bar low"></div></div>
+        <div class="sev-sla">Best effort</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">SHA Example — Severity by Finding Category</div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px;">
+        <tr>
+          <th style="text-align:left; padding: 8px; color: var(--cyan); font-family: Space Mono; font-size: 10px; border-bottom: 1px solid var(--border);">CATEGORY</th>
+          <th style="text-align:center; padding: 8px; color: var(--cyan); font-family: Space Mono; font-size: 10px; border-bottom: 1px solid var(--border);">SEVERITY</th>
+          <th style="text-align:left; padding: 8px; color: var(--cyan); font-family: Space Mono; font-size: 10px; border-bottom: 1px solid var(--border);">RESOURCE</th>
+        </tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">SERVICE_ACCOUNT_KEY_EXPOSED</td><td style="padding:8px; text-align:center; border-bottom: 1px solid #1a3a5c20;"><span class="sev-badge sev-critical" style="font-size:9px; padding: 2px 6px;">CRITICAL</span></td><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim); font-size: 12px;">IAM Service Account</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">PUBLIC_BUCKET_ACL</td><td style="padding:8px; text-align:center; border-bottom: 1px solid #1a3a5c20;"><span class="sev-badge sev-high" style="font-size:9px; padding: 2px 6px;">HIGH</span></td><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim); font-size: 12px;">Cloud Storage Bucket</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">OPEN_SSH_PORT</td><td style="padding:8px; text-align:center; border-bottom: 1px solid #1a3a5c20;"><span class="sev-badge sev-high" style="font-size:9px; padding: 2px 6px;">HIGH</span></td><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim); font-size: 12px;">Compute Firewall Rule</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">AUDIT_LOGGING_DISABLED</td><td style="padding:8px; text-align:center; border-bottom: 1px solid #1a3a5c20;"><span class="sev-badge sev-high" style="font-size:9px; padding: 2px 6px;">HIGH</span></td><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim); font-size: 12px;">GCP Project</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim);">SSL_NOT_ENFORCED</td><td style="padding:8px; text-align:center; border-bottom: 1px solid #1a3a5c20;"><span class="sev-badge sev-medium" style="font-size:9px; padding: 2px 6px;">MEDIUM</span></td><td style="padding:8px; border-bottom: 1px solid #1a3a5c20; color: var(--text-dim); font-size: 12px;">Cloud SQL Instance</td></tr>
+        <tr><td style="padding:8px; color: var(--text-dim);">PUBLIC_IP_ADDRESS</td><td style="padding:8px; text-align:center;"><span class="sev-badge sev-low" style="font-size:9px; padding: 2px 6px;">LOW</span></td><td style="padding:8px; color: var(--text-dim); font-size: 12px;">Compute Instance</td></tr>
+      </table>
+    </div>
+
+    <div class="card" style="border-left: 3px solid var(--yellow);">
+      <div class="card-title" style="color: var(--yellow);">⚠️ Severity Nuances</div>
+      <ul style="list-style: none; font-size: 13px; color: var(--text-dim); line-height: 1.9;">
+        <li>• Severity is <strong style="color: var(--text);">set by the source</strong> — you cannot change it for built-in findings</li>
+        <li>• Two different sources can classify the same condition differently</li>
+        <li>• For custom sources, you define severity yourself per finding</li>
+        <li>• Attack Path Simulation adds an <strong style="color: var(--text);">Attack Exposure Score</strong> on top of severity — prioritize by that, not raw severity alone</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- MUTE -->
+  <div id="section-mute" class="section">
+    <div class="section-header">
+      <h2>Muting System</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <p style="color: var(--text-dim); font-size: 14px; margin-bottom: 20px;">Muting suppresses findings from the default view without deleting them. The primary noise-reduction mechanism.</p>
+
+    <div class="mute-flow">
+      <div class="mute-card">
+        <h3>📌 Static Mute</h3>
+        <p>Manually mute a <strong>specific finding instance</strong>. Applies to that exact finding ID only. Used when you've reviewed a finding and accepted the risk.</p>
+        <br>
+        <div style="background: #000d1a; border-radius: 6px; padding: 12px; font-family: Space Mono; font-size: 11px; line-height: 1.8;">
+          <span style="color: #81c784;">state</span> = ACTIVE<br>
+          <span style="color: #81c784;">mute</span> = <span style="color: #ce93d8;">MUTED</span><br>
+          <span style="color: #81c784;">muteInfo.staticMute</span> = {<br>
+          &nbsp;&nbsp;applyTime: "...",<br>
+          &nbsp;&nbsp;muter: "user@org.com"<br>
+          }
+        </div>
+      </div>
+
+      <div class="mute-card">
+        <h3>⚙️ Dynamic Mute Rule</h3>
+        <p>Define a filter rule. <strong>All future findings</strong> matching the filter are auto-muted on creation. Used for entire categories of accepted noise (e.g., all dev-env MEDIUM findings).</p>
+        <br>
+        <div style="background: #000d1a; border-radius: 6px; padding: 12px; font-family: Space Mono; font-size: 11px; line-height: 1.8; color: #ffcc80;">
+          filter: severity="MEDIUM"<br>
+          &nbsp;&nbsp;AND resource.labels<br>
+          &nbsp;&nbsp;.environment="dev"
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-left: 3px solid #9c27b0;">
+      <div class="card-title" style="color: #ce93d8;">Mute States</div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px;">
+        <div style="background: #9c27b015; border: 1px solid #9c27b0; border-radius: 8px; padding: 12px 18px; font-size: 13px;">
+          <div style="color: #ce93d8; font-family: Space Mono; font-size: 10px; margin-bottom: 4px;">MUTED</div>
+          <div style="color: var(--text-dim);">Explicitly muted. Hidden from default view.</div>
+        </div>
+        <div style="background: #34a85315; border: 1px solid #34a853; border-radius: 8px; padding: 12px 18px; font-size: 13px;">
+          <div style="color: var(--green); font-family: Space Mono; font-size: 10px; margin-bottom: 4px;">UNMUTED</div>
+          <div style="color: var(--text-dim);">Explicitly unmuted. Overrides dynamic rules.</div>
+        </div>
+        <div style="background: #1a3a5c20; border: 1px solid var(--border); border-radius: 8px; padding: 12px 18px; font-size: 13px;">
+          <div style="color: var(--text-dim); font-family: Space Mono; font-size: 10px; margin-bottom: 4px;">UNDEFINED</div>
+          <div style="color: var(--text-dim);">Default for new findings. Visible in dashboard.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background: #1a0000; border-color: var(--red);">
+      <div class="card-title" style="color: var(--red);">🚨 Critical Mute Gotchas</div>
+      <ul style="list-style: none; font-size: 13px; color: var(--text-dim); line-height: 2;">
+        <li>⚠️ Dynamic mute configs only apply to <strong style="color: var(--text);">new findings</strong> — NOT existing findings</li>
+        <li>⚠️ To retroactively mute existing matches → use <code style="background: var(--surface2); padding: 1px 6px; border-radius: 3px; color: #80cbc4; font-size: 11px;">BulkMuteFindings</code> API</li>
+        <li>⚠️ Mute state survives finding state changes — muted ACTIVE finding stays muted if it becomes INACTIVE and back to ACTIVE</li>
+        <li>⚠️ Muted findings are still queryable via API — add <code style="background: var(--surface2); padding: 1px 6px; border-radius: 3px; color: #80cbc4; font-size: 11px;">mute="MUTED"</code> filter</li>
+        <li>⚠️ You cannot mute at the source level — only at the individual finding or via filter rules</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div id="section-notifications" class="section">
+    <div class="section-header">
+      <h2>Notification Pipeline</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipeline-step" style="border-color: var(--blue);">
+        <div class="pipeline-icon">🔭</div>
+        <div class="pipeline-name">SCC Finding</div>
+        <div class="pipeline-desc">Created or state changed</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="pipeline-icon">🔧</div>
+        <div class="pipeline-name">Notification Config</div>
+        <div class="pipeline-desc">Filter: severity=HIGH OR CRITICAL</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step" style="border-color: var(--yellow);">
+        <div class="pipeline-icon">📨</div>
+        <div class="pipeline-name">Pub/Sub Topic</div>
+        <div class="pipeline-desc">Full finding JSON published</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="pipeline-icon">⚡</div>
+        <div class="pipeline-name">Cloud Function</div>
+        <div class="pipeline-desc">Parse + route finding</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-step" style="border-color: var(--green);">
+        <div class="pipeline-icon">🎫</div>
+        <div class="pipeline-name">JIRA / PD / Slack</div>
+        <div class="pipeline-desc">Ticket or alert created</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📋 Notification Config Structure</div>
+        <div style="background: #000d1a; border-radius: 8px; padding: 14px; font-family: Space Mono; font-size: 11px; line-height: 1.9; margin-top: 8px;">
+          {<br>
+          &nbsp;&nbsp;<span style="color: #81c784;">"name"</span>: <span style="color: #ffcc80;">"orgs/123/notificationConfigs/high-alerts"</span>,<br>
+          &nbsp;&nbsp;<span style="color: #81c784;">"pubsubTopic"</span>: <span style="color: #ffcc80;">"projects/sec/topics/scc"</span>,<br>
+          &nbsp;&nbsp;<span style="color: #81c784;">"streamingConfig"</span>: {<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span style="color: #81c784;">"filter"</span>: <span style="color: #ffcc80;">"state=<br>&nbsp;&nbsp;&nbsp;&nbsp;\"ACTIVE\" AND<br>&nbsp;&nbsp;&nbsp;&nbsp;severity=\"HIGH\""</span><br>
+          &nbsp;&nbsp;}<br>
+          }
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">💡 Notification Nuances</div>
+        <ul style="list-style: none; font-size: 13px; color: var(--text-dim); line-height: 1.9; margin-top: 4px;">
+          <li>• Fires on <strong style="color: var(--text);">every state change</strong> — including ACTIVE→INACTIVE</li>
+          <li>• Max <strong style="color: var(--text);">500 configs</strong> per organization</li>
+          <li>• SCC service account needs <code style="background: var(--surface2); padding: 1px 5px; border-radius: 3px; color: #80cbc4; font-size: 11px;">pubsub.topics.publish</code></li>
+          <li>• Pub/Sub message contains <strong style="color: var(--text);">full finding JSON</strong></li>
+          <li>• Slight propagation delay: seconds to minutes</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔄 Auto-Remediation Pattern</div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; font-size: 13px;">
+        <div style="background: var(--surface2); border-radius: 6px; padding: 8px 12px; color: var(--red);">SHA: PUBLIC_BUCKET_ACL</div>
+        <span style="color: var(--border);">→</span>
+        <div style="background: var(--surface2); border-radius: 6px; padding: 8px 12px; color: var(--yellow);">Pub/Sub</div>
+        <span style="color: var(--border);">→</span>
+        <div style="background: var(--surface2); border-radius: 6px; padding: 8px 12px; color: var(--cyan);">Cloud Function</div>
+        <span style="color: var(--border);">→</span>
+        <div style="background: var(--surface2); border-radius: 6px; padding: 8px 12px; color: var(--green);">Remove allUsers IAM</div>
+        <span style="color: var(--border);">→</span>
+        <div style="background: var(--surface2); border-radius: 6px; padding: 8px 12px; color: var(--text-dim);">Mark finding INACTIVE + add security mark</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IAM -->
+  <div id="section-iam" class="section">
+    <div class="section-header">
+      <h2>IAM Roles</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <table class="iam-table">
+      <tr>
+        <th>Role</th>
+        <th style="text-align:center">View Assets</th>
+        <th style="text-align:center">View Findings</th>
+        <th style="text-align:center">Update State</th>
+        <th style="text-align:center">Create Findings</th>
+        <th style="text-align:center">Manage Sources</th>
+        <th style="text-align:center">Notification Configs</th>
+      </tr>
+      <tr>
+        <td><div class="iam-role">securitycenter.admin</div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+      </tr>
+      <tr>
+        <td><div class="iam-role">securitycenter.adminViewer</div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+      </tr>
+      <tr>
+        <td><div class="iam-role">securitycenter.findingsEditor</div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+      </tr>
+      <tr>
+        <td><div class="iam-role">securitycenter.findingsViewer</div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+      </tr>
+      <tr>
+        <td><div class="iam-role">securitycenter.assetsViewer</div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+      </tr>
+      <tr>
+        <td><div class="iam-role">securitycenter.sourcesAdmin</div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot yes"></div></div></td>
+        <td><div class="dot-wrap"><div class="dot no"></div></div></td>
+      </tr>
+    </table>
+
+    <div class="card" style="border-left: 3px solid var(--red); margin-top: 16px;">
+      <div class="card-title" style="color: var(--red);">🚨 IAM Gotchas</div>
+      <ul style="list-style: none; font-size: 13px; color: var(--text-dim); line-height: 2;">
+        <li>⚠️ <strong style="color: var(--text);">findingsEditor cannot create findings</strong> — only update state/marks. Creating requires sourcesAdmin.</li>
+        <li>⚠️ <strong style="color: var(--text);">Project-level roles</strong> only see that project's findings — no cross-project visibility.</li>
+        <li>⚠️ <strong style="color: var(--text);">Pub/Sub integration</strong> requires SCC SA to have pubsub.topics.publish on target topic — often missed.</li>
+        <li>⚠️ SCC IAM is separate from standard GCP IAM. Even an org owner needs explicit SCC roles.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- NUANCES -->
+  <div id="section-nuances" class="section">
+    <div class="section-header">
+      <h2>Expert Nuances & Gotchas</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <ul class="nuance-list">
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 01 — ACTIVATION DELAY</span>
+        <strong>SCC activation is not instant.</strong> After enabling SCC Premium on an org, it can take up to <strong>24 hours</strong> for the first full SHA scan to complete and populate findings. ETD and CTD also have warm-up periods.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 02 — FINDING DEDUPLICATION</span>
+        <strong>SHA won't create duplicate findings.</strong> Same resource + same category = same finding ID. If it was INACTIVE and condition reappears → same finding reactivated, eventTime updated, ReactivationCount incremented.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 03 — ETD BLIND SPOTS</span>
+        <strong>ETD requires audit logs.</strong> If DATA_READ, DATA_WRITE, ADMIN_READ audit logs are disabled (they are NOT enabled by default at org level), ETD misses those events entirely. Always enable audit logging org-wide first.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 04 — SHA RESOLUTION LATENCY</span>
+        <strong>SHA findings take up to 24h to auto-resolve after fixing.</strong> SHA runs on a batch schedule. Fixing a misconfiguration today doesn't immediately close the finding — it waits for the next scan cycle.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 05 — CATEGORY IS SOURCE-SCOPED</span>
+        <strong>OPEN_SSH_PORT from SHA ≠ OPEN_SSH_PORT from a custom source.</strong> Category strings only have meaning within their source. Never filter by category alone across all sources.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 06 — SECURITY MARKS EVENTUALLY CONSISTENT</span>
+        <strong>Security marks are not immediately queryable.</strong> After setting a mark, wait a few minutes before filtering by it. Instant queries may miss recently marked findings.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 07 — MUTE RETROACTIVITY</span>
+        <strong>Dynamic mute configs are NOT retroactive.</strong> They only mute future findings. To silence existing matches, you must call the <code style="background: var(--surface2); padding: 1px 6px; border-radius: 3px; color: #80cbc4; font-size: 11px;">BulkMuteFindings</code> API separately.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 08 — ETD THREAT FINDINGS NEVER AUTO-RESOLVE</span>
+        <strong>ETD/CTD/VMTD findings are point-in-time events.</strong> They represent something that happened, not an ongoing condition. They will never go INACTIVE automatically. You must build a workflow to close them.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 09 — PREMIUM IS ORG-WIDE, NOT PROJECT-SELECTIVE</span>
+        <strong>Once Premium is activated on an org, ALL projects are covered.</strong> You cannot selectively enable Premium for only certain projects. Billing applies across all org resources.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 10 — LEAKED_SA_CREDENTIAL IS REAL-TIME EXTERNAL</span>
+        <strong>ETD actively scans GitHub and public leak databases.</strong> The LEAKED_SA_CREDENTIAL finding fires when Google detects your SA key in public repos — often before you know about it. This is Google's external threat intel working for you.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 11 — COMPLIANCE MAPPINGS ARE INFORMATIONAL</span>
+        <strong>The compliances[] field does NOT certify compliance.</strong> It tells you which CIS/PCI/NIST control the finding maps to, but formal compliance determination requires a proper audit. SCC is a tool, not an auditor.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 12 — ATTACK PATH SIMULATION IS NOT REAL-TIME</span>
+        <strong>Attack path simulation runs on a schedule, not continuously.</strong> The Attack Exposure Scores on findings can be stale if new resources or misconfigs were added recently. Run a manual simulation after major infrastructure changes.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 13 — FILTER SYNTAX IS CASE-SENSITIVE</span>
+        <strong>severity="high" will return zero results.</strong> All SCC filter values are case-sensitive. Use uppercase: CRITICAL, HIGH, MEDIUM, LOW, ACTIVE, INACTIVE, MUTED, UNMUTED.
+      </li>
+      <li class="nuance-item">
+        <span class="nuance-num">NUANCE 14 — VMTD UNIQUE HYPERVISOR ADVANTAGE</span>
+        <strong>VMTD cannot be evaded by disabling in-guest agents.</strong> It scans VM memory from the hypervisor layer — outside the VM. Even a rootkit that disables all guest-level security tools cannot hide from VMTD.
+      </li>
+    </ul>
+  </div>
+
+  <div class="scroll-hint">── END OF SCC EXPERT GUIDE ──</div>
+</div>
+
+<script>
+  function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    event.target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

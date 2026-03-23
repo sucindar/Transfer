@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCC Mute Rules — Complete Expert Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #08080f;
+    --surface: #0e0e1a;
+    --surface2: #141425;
+    --surface3: #1a1a30;
+    --border: #2a2a4a;
+    --border2: #3a3a60;
+    --mute-purple: #7c3aed;
+    --mute-light: #a78bfa;
+    --mute-glow: #7c3aed30;
+    --cyan: #06b6d4;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --orange: #f97316;
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --text-mid: #94a3b8;
+    --static-color: #f59e0b;
+    --dynamic-color: #06b6d4;
+    --bulk-color: #10b981;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* GLOW ORB */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, #7c3aed0a, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    padding: 56px 0 40px;
+    text-align: center;
+  }
+
+  .header-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #7c3aed15, #06b6d415);
+    border: 1px solid #7c3aed40;
+    color: var(--mute-light);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+
+  header h1 {
+    font-size: clamp(32px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #e2e8f0 0%, #a78bfa 50%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header h1 span {
+    display: block;
+    font-size: 0.55em;
+    font-weight: 400;
+    color: var(--text-dim);
+    -webkit-text-fill-color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-top: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: clamp(10px, 1.5vw, 14px);
+  }
+
+  header p {
+    color: var(--text-mid);
+    font-size: 15px;
+    max-width: 580px;
+    margin: 16px auto 0;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin: 36px 0 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  .tab {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--text-mid); background: var(--surface2); }
+  .tab.active {
+    background: linear-gradient(135deg, #7c3aed25, #7c3aed15);
+    color: var(--mute-light);
+    box-shadow: 0 0 0 1px #7c3aed40;
+  }
+
+  /* SECTIONS */
+  .section { display: none; animation: fadeUp 0.3s ease; }
+  .section.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTION HEADER */
+  .sh {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sh-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: var(--mute-glow);
+    border: 1px solid #7c3aed40;
+    flex-shrink: 0;
+  }
+
+  .sh h2 { font-size: 22px; font-weight: 700; }
+  .sh p { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--border2); }
+
+  .card-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    color: var(--mute-light);
+  }
+
+  .card-desc { font-size: 14px; color: var(--text-mid); line-height: 1.7; font-weight: 400; }
+
+  /* GRIDS */
+  .g2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .g3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+
+  /* CODE BLOCK */
+  .code {
+    background: #050508;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 2;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code .lang {
+    position: absolute;
+    top: 10px; right: 14px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--border2);
+    text-transform: uppercase;
+  }
+
+  .k { color: #a78bfa; }   /* keyword / key */
+  .s { color: #fbbf24; }   /* string */
+  .c { color: #374151; font-style: italic; }  /* comment */
+  .n { color: #34d399; }   /* number */
+  .p { color: #60a5fa; }   /* property */
+  .o { color: #f87171; }   /* operator */
+  .t { color: #06b6d4; }   /* type */
+  .m { color: #fb923c; }   /* method */
+
+  /* MUTE TYPE BIG CARDS */
+  .mtype-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .mtype-card {
+    border-radius: 14px;
+    padding: 26px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid;
+  }
+
+  .mtype-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    opacity: 0.07;
+  }
+
+  .mtype-card.static {
+    background: linear-gradient(135deg, #f59e0b08, #f59e0b03);
+    border-color: #f59e0b30;
+  }
+  .mtype-card.static::before { background: #f59e0b; }
+
+  .mtype-card.dynamic {
+    background: linear-gradient(135deg, #06b6d408, #06b6d403);
+    border-color: #06b6d430;
+  }
+  .mtype-card.dynamic::before { background: #06b6d4; }
+
+  .mtype-card.bulk {
+    background: linear-gradient(135deg, #10b98108, #10b98103);
+    border-color: #10b98130;
+  }
+  .mtype-card.bulk::before { background: #10b981; }
+
+  .mtype-icon { font-size: 32px; margin-bottom: 14px; display: block; }
+  .mtype-name {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .static .mtype-name { color: var(--static-color); }
+  .dynamic .mtype-name { color: var(--dynamic-color); }
+  .bulk .mtype-name { color: var(--bulk-color); }
+
+  .mtype-desc { font-size: 13px; color: var(--text-mid); line-height: 1.6; margin-bottom: 14px; }
+
+  .mtype-when {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .static .mtype-when { color: #f59e0b80; }
+  .dynamic .mtype-when { color: #06b6d480; }
+  .bulk .mtype-when { color: #10b98180; }
+
+  .mtype-bullets { font-size: 12px; color: var(--text-dim); line-height: 1.9; }
+  .mtype-bullets li { list-style: none; padding-left: 14px; position: relative; }
+  .mtype-bullets li::before { content: '→'; position: absolute; left: 0; }
+
+  /* MUTE STATES TABLE */
+  .state-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: border-color 0.2s;
+  }
+
+  .state-row:hover { border-color: var(--border2); }
+
+  .state-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    min-width: 100px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .badge-muted { background: #7c3aed20; color: #a78bfa; border: 1px solid #7c3aed40; }
+  .badge-unmuted { background: #10b98120; color: #34d399; border: 1px solid #10b98140; }
+  .badge-undefined { background: #1e293b; color: #64748b; border: 1px solid #334155; }
+
+  .state-info { flex: 1; }
+  .state-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .state-desc { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+
+  /* FILTER BUILDER */
+  .filter-builder {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .filter-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--mute-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .fpill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-mid);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .fpill:hover { border-color: var(--mute-purple); color: var(--mute-light); }
+  .fpill.selected { background: var(--mute-glow); border-color: var(--mute-purple); color: var(--mute-light); }
+
+  .filter-output {
+    background: #050508;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: #fbbf24;
+    min-height: 48px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 20px 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .flow-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    min-width: 140px;
+    flex-shrink: 0;
+    text-align: center;
+  }
+
+  .flow-icon { font-size: 22px; margin-bottom: 8px; }
+  .flow-name { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .flow-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; }
+  .flow-arrow { display: flex; align-items: center; padding: 0 6px; color: var(--border2); font-size: 16px; flex-shrink: 0; }
+
+  /* DECISION TREE */
+  .decision-tree {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 16px;
+  }
+
+  .dt-q {
+    background: var(--surface2);
+    border: 1px solid #7c3aed40;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    color: var(--mute-light);
+    margin-bottom: 12px;
+  }
+
+  .dt-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .dt-branch {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px;
+  }
+
+  .dt-branch-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .yes-label { color: var(--green); }
+  .no-label { color: var(--red); }
+
+  .dt-branch .action {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .dt-branch .note { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  /* GOTCHA LIST */
+  .gotcha-item {
+    display: flex;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--mute-purple);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    transition: border-left-color 0.2s;
+  }
+
+  .gotcha-item:hover { border-left-color: var(--cyan); }
+
+  .gotcha-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--mute-purple);
+    min-width: 32px;
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .gotcha-content strong { color: var(--text); font-size: 14px; display: block; margin-bottom: 4px; }
+  .gotcha-content p { font-size: 13px; color: var(--text-mid); line-height: 1.6; }
+  .gotcha-content code {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #34d399;
+  }
+
+  /* COMPARISON TABLE */
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cmp-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .cmp-table th:nth-child(2) { color: var(--static-color); }
+  .cmp-table th:nth-child(3) { color: var(--dynamic-color); }
+  .cmp-table th:nth-child(4) { color: var(--bulk-color); }
+
+  .cmp-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #1e1e35;
+    color: var(--text-mid);
+    vertical-align: top;
+  }
+
+  .cmp-table tr:hover td { background: var(--surface2); }
+  .cmp-table td:first-child { color: var(--text); font-weight: 500; font-size: 13px; }
+
+  .check { color: var(--green); }
+  .cross { color: var(--border2); }
+  .partial { color: var(--yellow); }
+
+  /* LIFECYCLE VISUAL */
+  .lc-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .lc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .lc-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lc-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-dim);
+    padding: 6px 0;
+    border-bottom: 1px solid #1e1e35;
+    line-height: 1.5;
+  }
+
+  .lc-step:last-child { border-bottom: none; }
+
+  .lc-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+
+  /* API REFERENCE */
+  .api-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+  .api-table th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--mute-light);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .api-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #1e1e35;
+    color: var(--text-mid);
+    vertical-align: top;
+    font-size: 12px;
+  }
+
+  .api-table tr:hover td { background: var(--surface2); }
+
+  .method-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .get { background: #10b98120; color: #34d399; border: 1px solid #10b98140; }
+  .post { background: #06b6d420; color: #67e8f9; border: 1px solid #06b6d440; }
+  .patch { background: #f59e0b20; color: #fcd34d; border: 1px solid #f59e0b40; }
+  .delete { background: #ef444420; color: #fca5a5; border: 1px solid #ef444440; }
+
+  .endpoint { font-family: 'IBM Plex Mono', monospace; color: #94a3b8; font-size: 11px; }
+
+  /* SCENARIO CARDS */
+  .scenario {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .scenario-header {
+    background: var(--surface2);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .scenario-num {
+    background: var(--mute-glow);
+    border: 1px solid #7c3aed40;
+    color: var(--mute-light);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .scenario-title { font-size: 15px; font-weight: 600; }
+  .scenario-tag {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+
+  .scenario-body { padding: 20px; }
+  .scenario-prob { font-size: 13px; color: var(--text-mid); margin-bottom: 14px; line-height: 1.6; }
+
+  /* INFO BOX */
+  .info-box {
+    background: var(--surface2);
+    border: 1px solid;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  .info-box.warn { border-color: #f59e0b30; background: #f59e0b08; }
+  .info-box.danger { border-color: #ef444430; background: #ef444408; }
+  .info-box.tip { border-color: #10b98130; background: #10b98108; }
+  .info-box.info { border-color: #06b6d430; background: #06b6d408; }
+
+  .info-box strong { color: var(--text); }
+  .info-box .ib-head {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .warn .ib-head { color: #f59e0b; }
+  .danger .ib-head { color: #ef4444; }
+  .tip .ib-head { color: #10b981; }
+  .info .ib-head { color: #06b6d4; }
+
+  /* BOTTOM */
+  .footer {
+    text-align: center;
+    padding: 40px 0 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--border2);
+    letter-spacing: 2px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .g2, .g3, .mtype-grid, .lc-wrap { grid-template-columns: 1fr; }
+    .dt-row { flex-direction: column; }
+    .flow { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); align-self: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-eyebrow">🔇 SCC Deep Dive</div>
+    <h1>Mute Rules
+      <span>SECURITY COMMAND CENTER — COMPLETE EXPERT GUIDE</span>
+    </h1>
+    <p>Everything about suppressing, managing, and automating mute rules in Google Cloud SCC — types, states, filters, APIs, lifecycle, and all the nuances that matter at production scale.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="show('overview')">🗺 Overview</button>
+    <button class="tab" onclick="show('types')">📦 Mute Types</button>
+    <button class="tab" onclick="show('states')">🔴 States</button>
+    <button class="tab" onclick="show('filters')">🔍 Filter Syntax</button>
+    <button class="tab" onclick="show('lifecycle')">🔄 Lifecycle</button>
+    <button class="tab" onclick="show('api')">⚙️ API Reference</button>
+    <button class="tab" onclick="show('scenarios')">🧪 Real Scenarios</button>
+    <button class="tab" onclick="show('gotchas')">💡 Gotchas</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="s-overview" class="section active">
+    <div class="sh">
+      <div class="sh-icon">🗺</div>
+      <div><h2>What is Muting & Why It Matters</h2><p>Noise reduction without data loss — suppress findings without deleting them</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Core Concept</div>
+      <div class="card-desc">
+        In a real GCP org with hundreds of projects, SCC can produce <strong style="color: var(--text);">thousands of findings daily</strong>. Not all are actionable — some are accepted risks, known dev-environment misconfigs, or deliberate exceptions. Muting lets you suppress these without losing the audit record.<br><br>
+        <strong style="color: var(--text);">Muted ≠ Deleted.</strong> Muted findings remain in SCC storage, remain queryable via API, and remain in BigQuery exports. They simply disappear from the default console view and from unmuted-only notification configs.
+      </div>
+    </div>
+
+    <div class="g3">
+      <div class="card" style="border-left: 3px solid var(--static-color);">
+        <div class="card-title" style="color: var(--static-color);">Static Mute</div>
+        <div class="card-desc">Manually mute a <strong style="color: var(--text);">specific finding instance</strong>. One finding, one mute. Applied via console or API to an exact finding ID.</div>
+      </div>
+      <div class="card" style="border-left: 3px solid var(--dynamic-color);">
+        <div class="card-title" style="color: var(--dynamic-color);">Dynamic Mute Rules</div>
+        <div class="card-desc">Define a <strong style="color: var(--text);">filter-based rule</strong> that auto-mutes all future matching findings on creation. Scoped to org/folder/project.</div>
+      </div>
+      <div class="card" style="border-left: 3px solid var(--bulk-color);">
+        <div class="card-title" style="color: var(--bulk-color);">Bulk Mute</div>
+        <div class="card-desc">API call that <strong style="color: var(--text);">retroactively mutes existing findings</strong> matching a filter. The only way to silence already-created findings at scale.</div>
+      </div>
+    </div>
+
+    <div class="decision-tree">
+      <div class="filter-title">🤔 Which Mute Type Should I Use?</div>
+      <div class="dt-q">Is the finding already created / currently ACTIVE?</div>
+      <div class="dt-row">
+        <div class="dt-branch" style="border-color: #10b98130;">
+          <div class="dt-branch-label yes-label">YES — it already exists</div>
+          <div class="dt-q" style="font-size: 12px; margin-top: 4px;">Is it just this one finding?</div>
+          <div class="dt-row" style="margin-top: 8px;">
+            <div class="dt-branch" style="border-color: #f59e0b30;">
+              <div class="dt-branch-label" style="color: var(--static-color);">YES</div>
+              <div class="action" style="color: var(--static-color);">Static Mute</div>
+              <div class="note">Console click or API PATCH on one finding ID</div>
+            </div>
+            <div class="dt-branch" style="border-color: #10b98130;">
+              <div class="dt-branch-label yes-label">NO — many findings</div>
+              <div class="action" style="color: var(--bulk-color);">Bulk Mute</div>
+              <div class="note">BulkMuteFindings API with filter</div>
+            </div>
+          </div>
+        </div>
+        <div class="dt-branch" style="border-color: #06b6d430;">
+          <div class="dt-branch-label" style="color: var(--dynamic-color);">NO — for future findings</div>
+          <div class="action" style="color: var(--dynamic-color); margin-top: 8px;">Dynamic Mute Rule</div>
+          <div class="note">Create a MuteConfig with filter. New matching findings auto-muted at creation. Pair with BulkMute to catch existing ones too.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-box warn">
+      <span class="ib-head">⚠️ Common Mistake</span>
+      <strong>Creating a dynamic mute rule does NOT mute existing findings.</strong> It only affects findings created after the rule is set. Always follow up with a <code style="background: var(--surface2); padding: 1px 6px; border-radius: 3px; font-family: IBM Plex Mono; font-size: 11px; color: #34d399;">BulkMuteFindings</code> call with the same filter to catch what's already there.
+    </div>
+  </div>
+
+  <!-- TYPES -->
+  <div id="s-types" class="section">
+    <div class="sh">
+      <div class="sh-icon">📦</div>
+      <div><h2>Mute Types In Depth</h2><p>Static, Dynamic, and Bulk — when, why, and how</p></div>
+    </div>
+
+    <div class="mtype-grid">
+      <div class="mtype-card static">
+        <span class="mtype-icon">📌</span>
+        <div class="mtype-name">Static Mute</div>
+        <div class="mtype-desc">A one-time, per-finding mute. You explicitly target a specific finding by its ID. The mute is stored directly on the finding record in the <code style="font-family: IBM Plex Mono; font-size: 11px;">muteInfo.staticMute</code> field.</div>
+        <div class="mtype-when">Best used when</div>
+        <ul class="mtype-bullets">
+          <li>You reviewed a specific finding and accepted the risk</li>
+          <li>The issue is a one-off exception, not a pattern</li>
+          <li>You want to record who muted it and when</li>
+        </ul>
+      </div>
+
+      <div class="mtype-card dynamic">
+        <span class="mtype-icon">⚙️</span>
+        <div class="mtype-name">Dynamic Mute Rule</div>
+        <div class="mtype-desc">A persistent rule (MuteConfig resource) with a CEL filter. Any new finding that matches the filter is automatically muted at creation time. Rules can be scoped to org, folder, or project.</div>
+        <div class="mtype-when">Best used when</div>
+        <ul class="mtype-bullets">
+          <li>Entire category of findings is accepted risk in a context (dev, test)</li>
+          <li>You have a known exception that will recur continuously</li>
+          <li>You want automated, policy-driven noise suppression</li>
+        </ul>
+      </div>
+
+      <div class="mtype-card bulk">
+        <span class="mtype-icon">🗃</span>
+        <div class="mtype-name">Bulk Mute</div>
+        <div class="mtype-desc">An API operation (not a persisted rule) that retroactively applies a mute to all existing findings matching a filter. Runs as a Long Running Operation (LRO) for large result sets.</div>
+        <div class="mtype-when">Best used when</div>
+        <ul class="mtype-bullets">
+          <li>Just created a dynamic rule and want to silence existing matches</li>
+          <li>Onboarding a legacy project with known noisy findings</li>
+          <li>Cleaning up a backlog of accepted-risk findings in bulk</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔬 Comparison Matrix</div>
+      <table class="cmp-table" style="margin-top: 12px;">
+        <tr>
+          <th>Property</th>
+          <th>Static Mute</th>
+          <th>Dynamic Rule</th>
+          <th>Bulk Mute</th>
+        </tr>
+        <tr>
+          <td>Persists as a named resource</td>
+          <td><span class="cross">✗ No</span></td>
+          <td><span class="check">✓ Yes</span></td>
+          <td><span class="cross">✗ No (LRO only)</span></td>
+        </tr>
+        <tr>
+          <td>Affects existing findings</td>
+          <td><span class="check">✓ Yes (one)</span></td>
+          <td><span class="cross">✗ No</span></td>
+          <td><span class="check">✓ Yes (many)</span></td>
+        </tr>
+        <tr>
+          <td>Affects future findings</td>
+          <td><span class="cross">✗ No</span></td>
+          <td><span class="check">✓ Yes (auto)</span></td>
+          <td><span class="cross">✗ No</span></td>
+        </tr>
+        <tr>
+          <td>Scoped to org/folder/project</td>
+          <td><span class="cross">✗ Finding-level</span></td>
+          <td><span class="check">✓ Yes</span></td>
+          <td><span class="check">✓ Yes (filter)</span></td>
+        </tr>
+        <tr>
+          <td>Records who applied it</td>
+          <td><span class="check">✓ muter field</span></td>
+          <td><span class="partial">~ Rule creator</span></td>
+          <td><span class="partial">~ Operation caller</span></td>
+        </tr>
+        <tr>
+          <td>Can be undone (unmute)</td>
+          <td><span class="check">✓ Yes</span></td>
+          <td><span class="check">✓ Delete rule</span></td>
+          <td><span class="partial">~ Per-finding unmute needed</span></td>
+        </tr>
+        <tr>
+          <td>API resource type</td>
+          <td><span style="font-family: IBM Plex Mono; font-size: 11px; color: #94a3b8;">finding.mute field</span></td>
+          <td><span style="font-family: IBM Plex Mono; font-size: 11px; color: #94a3b8;">MuteConfig</span></td>
+          <td><span style="font-family: IBM Plex Mono; font-size: 11px; color: #94a3b8;">BulkMuteFindings LRO</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="g2">
+      <div>
+        <div class="card-title" style="margin-bottom: 10px;">Static Mute — muteInfo Structure</div>
+        <div class="code">
+          <span class="c">// muteInfo on a statically muted finding</span>
+<span class="p">"muteInfo"</span>: {
+  <span class="p">"staticMute"</span>: {
+    <span class="p">"state"</span>: <span class="s">"MUTED"</span>,
+    <span class="p">"applyTime"</span>: <span class="s">"2024-11-01T09:00:00Z"</span>
+  }
+}
+
+<span class="c">// Who applied it — from the finding root</span>
+<span class="p">"mute"</span>: <span class="s">"MUTED"</span>,
+<span class="p">"muteInitiator"</span>: <span class="s">"user:jane@company.com"</span>,
+<span class="p">"muteUpdateTime"</span>: <span class="s">"2024-11-01T09:00:00Z"</span>
+        </div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom: 10px;">Dynamic Rule — MuteConfig Resource</div>
+        <div class="code">
+          <span class="c">// MuteConfig resource</span>
+{
+  <span class="p">"name"</span>: <span class="s">"orgs/123/muteConfigs/dev-medium-mute"</span>,
+  <span class="p">"displayName"</span>: <span class="s">"Dev Env Medium Findings"</span>,
+  <span class="p">"description"</span>: <span class="s">"Suppress MEDIUM in dev"</span>,
+  <span class="p">"filter"</span>: <span class="s">"severity=\"MEDIUM\"
+    AND resource.labels.env=\"dev\""</span>,
+  <span class="p">"createTime"</span>: <span class="s">"2024-11-01T00:00:00Z"</span>,
+  <span class="p">"updateTime"</span>: <span class="s">"2024-11-01T00:00:00Z"</span>,
+  <span class="p">"mostRecentEditor"</span>: <span class="s">"user:admin@co.com"</span>
+}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATES -->
+  <div id="s-states" class="section">
+    <div class="sh">
+      <div class="sh-icon">🔴</div>
+      <div><h2>Mute States</h2><p>The three states a finding can be in relative to muting — and what each means</p></div>
+    </div>
+
+    <div class="state-row">
+      <span class="state-badge badge-muted">MUTED</span>
+      <div class="state-info">
+        <div class="state-title">Explicitly muted</div>
+        <div class="state-desc">The finding has been muted — either statically by a user, or automatically by a dynamic rule at creation time. Hidden from the default SCC console view. Does NOT appear in notification configs that filter on <code style="font-family: IBM Plex Mono; font-size: 11px; background: var(--surface2); padding: 1px 6px; border-radius: 3px; color: #a78bfa;">mute="UNMUTED"</code>.</div>
+      </div>
+    </div>
+
+    <div class="state-row">
+      <span class="state-badge badge-unmuted">UNMUTED</span>
+      <div class="state-info">
+        <div class="state-title">Explicitly unmuted — overrides rules</div>
+        <div class="state-desc">A finding that was previously MUTED and then had its mute explicitly removed. <strong>Critical:</strong> UNMUTED overrides even a matching dynamic mute rule. If a finding is set to UNMUTED, it stays visible even if a dynamic rule would otherwise auto-mute it. This is how you create exceptions to mute rules.</div>
+      </div>
+    </div>
+
+    <div class="state-row">
+      <span class="state-badge badge-undefined">UNDEFINED</span>
+      <div class="state-info">
+        <div class="state-title">Default — no explicit mute action taken</div>
+        <div class="state-desc">Every new finding starts as UNDEFINED (unless a dynamic rule matches it at creation, in which case it goes straight to MUTED). UNDEFINED findings are visible in the console. Most of your findings will be in this state.</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 4px;">
+      <div class="card-title">State Transition Diagram</div>
+      <div style="margin-top: 14px; font-family: IBM Plex Mono; font-size: 12px; line-height: 2.2; color: var(--text-mid); background: #050508; border-radius: 10px; padding: 20px;">
+        <span style="color: #64748b;">New finding created</span><br>
+        &nbsp;&nbsp;&nbsp;├── No dynamic rule matches → <span style="color: #64748b;">UNDEFINED</span><br>
+        &nbsp;&nbsp;&nbsp;└── Dynamic rule matches &nbsp;&nbsp;→ <span style="color: #a78bfa;">MUTED</span><br>
+        <br>
+        <span style="color: #64748b;">UNDEFINED</span> → <span style="color: #f87171;">set mute=MUTED</span> → <span style="color: #a78bfa;">MUTED</span><br>
+        <span style="color: #64748b;">UNDEFINED</span> → <span style="color: #f87171;">set mute=UNMUTED</span> → <span style="color: #34d399;">UNMUTED</span><br>
+        <span style="color: #a78bfa;">MUTED</span> &nbsp;&nbsp;&nbsp;→ <span style="color: #f87171;">set mute=UNMUTED</span> → <span style="color: #34d399;">UNMUTED</span><br>
+        <span style="color: #34d399;">UNMUTED</span> &nbsp;→ stays <span style="color: #34d399;">UNMUTED</span> even if dynamic rule matches<br>
+        <br>
+        <span style="color: #64748b;">Finding reactivates (INACTIVE → ACTIVE)</span><br>
+        &nbsp;&nbsp;&nbsp;└── <span style="color: #f59e0b;">Mute state is PRESERVED</span> — stays MUTED/UNMUTED/UNDEFINED
+      </div>
+    </div>
+
+    <div class="info-box info">
+      <span class="ib-head">ℹ️ State Persistence Across Finding Lifecycle</span>
+      Mute state survives finding state changes. If a finding is <strong>MUTED</strong> and goes <strong>INACTIVE</strong> (issue fixed), then later becomes <strong>ACTIVE</strong> again (issue reappears), it will still be <strong>MUTED</strong>. The mute is on the finding record, not on its active/inactive state.
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div id="s-filters" class="section">
+    <div class="sh">
+      <div class="sh-icon">🔍</div>
+      <div><h2>Filter Syntax</h2><p>CEL-based filter language for mute configs, notification configs, and API queries</p></div>
+    </div>
+
+    <div class="filter-builder">
+      <div class="filter-title">🛠 Interactive Filter Builder — click conditions to compose</div>
+      <div class="filter-pills" id="pills">
+        <div class="fpill" data-val='severity="CRITICAL"'>severity=CRITICAL</div>
+        <div class="fpill" data-val='severity="HIGH"'>severity=HIGH</div>
+        <div class="fpill" data-val='severity="MEDIUM"'>severity=MEDIUM</div>
+        <div class="fpill" data-val='severity="LOW"'>severity=LOW</div>
+        <div class="fpill" data-val='state="ACTIVE"'>state=ACTIVE</div>
+        <div class="fpill" data-val='state="INACTIVE"'>state=INACTIVE</div>
+        <div class="fpill" data-val='finding_class="THREAT"'>class=THREAT</div>
+        <div class="fpill" data-val='finding_class="MISCONFIGURATION"'>class=MISCONFIG</div>
+        <div class="fpill" data-val='finding_class="VULNERABILITY"'>class=VULN</div>
+        <div class="fpill" data-val='source_display_name="Security Health Analytics"'>source=SHA</div>
+        <div class="fpill" data-val='source_display_name="Event Threat Detection"'>source=ETD</div>
+        <div class="fpill" data-val='category="OPEN_SSH_PORT"'>category=OPEN_SSH</div>
+        <div class="fpill" data-val='category="PUBLIC_BUCKET_ACL"'>category=PUBLIC_BUCKET</div>
+        <div class="fpill" data-val='resource.type="google.compute.Instance"'>resource=GCE VM</div>
+        <div class="fpill" data-val='resource.type="storage.googleapis.com/Bucket"'>resource=GCS Bucket</div>
+        <div class="fpill" data-val='resource.labels.environment="dev"'>label env=dev</div>
+        <div class="fpill" data-val='resource.labels.environment="prod"'>label env=prod</div>
+        <div class="fpill" data-val='resource.project_display_name="my-project"'>project=my-project</div>
+        <div class="fpill" data-val='security_marks.marks.reviewed="true"'>mark reviewed=true</div>
+        <div class="fpill" data-val='mute="MUTED"'>mute=MUTED</div>
+        <div class="fpill" data-val='mute="UNMUTED"'>mute=UNMUTED</div>
+      </div>
+      <div class="filter-label">Generated filter (AND-joined):</div>
+      <div class="filter-output" id="filter-out">Click conditions above to build a filter...</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📖 Filter Field Reference</div>
+      <table style="width:100%; border-collapse: collapse; font-size: 12px; margin-top: 10px;">
+        <tr>
+          <th style="text-align:left; padding: 8px; color: var(--mute-light); font-family: IBM Plex Mono; font-size: 10px; border-bottom: 1px solid var(--border); letter-spacing: 1px; text-transform: uppercase;">Field</th>
+          <th style="text-align:left; padding: 8px; color: var(--mute-light); font-family: IBM Plex Mono; font-size: 10px; border-bottom: 1px solid var(--border); letter-spacing: 1px; text-transform: uppercase;">Example Values</th>
+          <th style="text-align:left; padding: 8px; color: var(--mute-light); font-family: IBM Plex Mono; font-size: 10px; border-bottom: 1px solid var(--border); letter-spacing: 1px; text-transform: uppercase;">Notes</th>
+        </tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">severity</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">CRITICAL, HIGH, MEDIUM, LOW</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">Case-sensitive. UPPERCASE only.</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">state</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">ACTIVE, INACTIVE</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">Default view shows ACTIVE only.</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">mute</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">MUTED, UNMUTED, UNDEFINED</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">For mute rule filters, don't include mute field itself.</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">finding_class</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">THREAT, MISCONFIGURATION, VULNERABILITY</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">Broad categorisation.</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">category</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">OPEN_SSH_PORT, PUBLIC_BUCKET_ACL, etc.</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">Source-specific. Only meaningful with source filter.</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">source_display_name</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">"Security Health Analytics"</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">Exact display name string.</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">resource.type</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">google.compute.Instance, storage.googleapis.com/Bucket</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">CAI asset type format.</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">resource.project_display_name</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">"my-gcp-project"</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">Human-readable project name.</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">resource.labels.KEY</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">resource.labels.environment="dev"</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">GCP resource labels. Most powerful for env-based muting.</td></tr>
+        <tr><td style="padding:8px; border-bottom: 1px solid #1e1e35; font-family: IBM Plex Mono; color: #34d399;">resource.folders.*</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-mid);">resource.folders.resource_folder="folders/123"</td><td style="padding:8px; border-bottom: 1px solid #1e1e35; color: var(--text-dim);">Filter by GCP folder hierarchy.</td></tr>
+        <tr><td style="padding:8px; font-family: IBM Plex Mono; color: #34d399;">security_marks.marks.KEY</td><td style="padding:8px; color: var(--text-mid);">security_marks.marks.reviewed="true"</td><td style="padding:8px; color: var(--text-dim);">Custom marks. Eventually consistent (minutes delay).</td></tr>
+      </table>
+    </div>
+
+    <div class="info-box danger">
+      <span class="ib-head">🚨 Filter Gotchas</span>
+      <strong>All values are case-sensitive.</strong> <code style="font-family: IBM Plex Mono; font-size: 11px;">severity="high"</code> returns zero results. Use <code style="font-family: IBM Plex Mono; font-size: 11px;">severity="HIGH"</code>. Logical operators: use <strong>AND</strong>, <strong>OR</strong>, <strong>NOT</strong> (uppercase). Parentheses work: <code style="font-family: IBM Plex Mono; font-size: 11px;">(severity="HIGH" OR severity="CRITICAL") AND state="ACTIVE"</code>.
+    </div>
+  </div>
+
+  <!-- LIFECYCLE -->
+  <div id="s-lifecycle" class="section">
+    <div class="sh">
+      <div class="sh-icon">🔄</div>
+      <div><h2>Mute Lifecycle</h2><p>How mute interacts with finding creation, activation, resolution, and reactivation</p></div>
+    </div>
+
+    <div class="lc-wrap">
+      <div class="lc-card">
+        <div class="lc-title" style="color: var(--dynamic-color);">⚙️ Dynamic Mute Rule — Finding Lifecycle</div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: var(--dynamic-color);"></div>
+          <div>Dynamic rule <strong style="color: var(--text);">created</strong> with filter. Only affects future findings.</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: #374151;"></div>
+          <div>Existing findings that match: <strong style="color: var(--yellow);">not affected</strong>. Run BulkMute separately.</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: var(--dynamic-color);"></div>
+          <div>New matching finding created → <strong style="color: var(--text);">auto-muted</strong> at creation (state=MUTED from birth).</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: #374151;"></div>
+          <div>Finding goes INACTIVE (issue resolved) → <strong style="color: var(--yellow);">still MUTED</strong>.</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: var(--dynamic-color);"></div>
+          <div>Finding reactivates → <strong style="color: var(--text);">still MUTED</strong>. Mute persists across all state transitions.</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: var(--red);"></div>
+          <div>Dynamic rule <strong style="color: var(--text);">deleted</strong> → previously muted findings <strong style="color: var(--yellow);">remain MUTED</strong>. Rule deletion is not retroactive.</div>
+        </div>
+      </div>
+
+      <div class="lc-card">
+        <div class="lc-title" style="color: var(--static-color);">📌 Static Mute — Finding Lifecycle</div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: var(--static-color);"></div>
+          <div>Finding exists as ACTIVE + UNDEFINED. User reviews it.</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: var(--static-color);"></div>
+          <div>User sets <code style="font-family: IBM Plex Mono; font-size: 11px;">mute=MUTED</code> → finding becomes MUTED. muteInitiator and muteUpdateTime recorded.</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: #374151;"></div>
+          <div>Finding goes INACTIVE → stays MUTED. Hidden from view.</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: var(--static-color);"></div>
+          <div>Finding reactivates → still MUTED. No alert fired if notification config filters on unmuted.</div>
+        </div>
+        <div class="lc-step">
+          <div class="lc-dot" style="background: var(--green);"></div>
+          <div>To re-surface: explicitly set <code style="font-family: IBM Plex Mono; font-size: 11px;">mute=UNMUTED</code> → becomes visible again. Overrides any matching dynamic rule.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔁 The Reactivation + Mute Trap</div>
+      <div class="card-desc">
+        A commonly missed scenario: you mute a finding because the SHA misconfiguration was "accepted risk." Later, the resource is fixed (finding goes INACTIVE), and then misconfigured again (finding goes ACTIVE). Because the mute state is preserved, <strong style="color: var(--text);">no alert fires</strong> even though the condition has reappeared. This is intentional — but teams often forget they've muted something and wonder why they're not being alerted about a resurging issue.<br><br>
+        <strong style="color: var(--text);">Recommendation:</strong> Always add a <code style="font-family: IBM Plex Mono; font-size: 11px; background: var(--surface2); padding: 1px 6px; border-radius: 3px; color: #34d399;">security_mark</code> like <code style="font-family: IBM Plex Mono; font-size: 11px; background: var(--surface2); padding: 1px 6px; border-radius: 3px; color: #34d399;">mute_reason</code> and <code style="font-family: IBM Plex Mono; font-size: 11px; background: var(--surface2); padding: 1px 6px; border-radius: 3px; color: #34d399;">mute_expires</code> when statically muting. Then build a Cloud Function that audits expired mutes and unmutes them.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 Mute Expiry Pattern (No Native Support — DIY)</div>
+      <div class="card-desc" style="margin-bottom: 14px;">SCC has no native mute expiry. Here's the recommended pattern to implement time-bounded mutes:</div>
+      <div class="flow">
+        <div class="flow-node" style="border-color: var(--static-color);">
+          <div class="flow-icon">📌</div>
+          <div class="flow-name" style="color: var(--static-color);">Mute Finding</div>
+          <div class="flow-desc">Add marks: mute_reason + mute_expires date</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="flow-icon">⏰</div>
+          <div class="flow-name">Cloud Scheduler</div>
+          <div class="flow-desc">Daily cron trigger</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div class="flow-icon">⚡</div>
+          <div class="flow-name">Cloud Function</div>
+          <div class="flow-desc">Query MUTED findings with expired mute_expires mark</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node" style="border-color: var(--green);">
+          <div class="flow-icon">🔔</div>
+          <div class="flow-name" style="color: var(--green);">Auto-Unmute</div>
+          <div class="flow-desc">Set mute=UNMUTED on expired findings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- API -->
+  <div id="s-api" class="section">
+    <div class="sh">
+      <div class="sh-icon">⚙️</div>
+      <div><h2>API Reference</h2><p>Complete REST + Python SDK reference for all mute operations</p></div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-title">REST Endpoints</div>
+      <table class="api-table" style="margin-top: 12px;">
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Description</th>
+        </tr>
+        <tr>
+          <td><span class="method-badge post">POST</span></td>
+          <td><div class="endpoint">orgs/{org}/muteConfigs</div></td>
+          <td style="color: var(--text-mid);">Create a dynamic mute rule</td>
+        </tr>
+        <tr>
+          <td><span class="method-badge get">GET</span></td>
+          <td><div class="endpoint">orgs/{org}/muteConfigs/{id}</div></td>
+          <td style="color: var(--text-mid);">Get a specific mute rule</td>
+        </tr>
+        <tr>
+          <td><span class="method-badge get">GET</span></td>
+          <td><div class="endpoint">orgs/{org}/muteConfigs</div></td>
+          <td style="color: var(--text-mid);">List all mute rules</td>
+        </tr>
+        <tr>
+          <td><span class="method-badge patch">PATCH</span></td>
+          <td><div class="endpoint">orgs/{org}/muteConfigs/{id}</div></td>
+          <td style="color: var(--text-mid);">Update a mute rule filter or description</td>
+        </tr>
+        <tr>
+          <td><span class="method-badge delete">DELETE</span></td>
+          <td><div class="endpoint">orgs/{org}/muteConfigs/{id}</div></td>
+          <td style="color: var(--text-mid);">Delete a mute rule (does NOT unmute existing)</td>
+        </tr>
+        <tr>
+          <td><span class="method-badge patch">PATCH</span></td>
+          <td><div class="endpoint">orgs/{org}/sources/{src}/findings/{id}</div></td>
+          <td style="color: var(--text-mid);">Static mute/unmute a single finding</td>
+        </tr>
+        <tr>
+          <td><span class="method-badge post">POST</span></td>
+          <td><div class="endpoint">orgs/{org}/findings:bulkMute</div></td>
+          <td style="color: var(--text-mid);">Bulk mute existing findings (returns LRO)</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="g2">
+      <div>
+        <div class="card-title" style="margin-bottom: 10px;">Create Dynamic Mute Rule (Python)</div>
+        <div class="code"><span class="lang">python</span>
+<span class="k">from</span> google.cloud <span class="k">import</span> securitycenter
+
+client = securitycenter.<span class="m">SecurityCenterClient</span>()
+
+mute_config = client.<span class="m">create_mute_config</span>(
+  request={
+    <span class="s">"parent"</span>: <span class="s">"organizations/123456789"</span>,
+    <span class="s">"mute_config_id"</span>: <span class="s">"dev-medium-suppress"</span>,
+    <span class="s">"mute_config"</span>: {
+      <span class="s">"display_name"</span>: <span class="s">"Dev Medium Mute"</span>,
+      <span class="s">"description"</span>: <span class="s">"Suppress MEDIUM in dev"</span>,
+      <span class="s">"filter"</span>: (
+        <span class="s">'severity="MEDIUM" AND '</span>
+        <span class="s">'resource.labels.environment="dev"'</span>
+      )
+    }
+  }
+)
+<span class="m">print</span>(mute_config.name)
+</div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom: 10px;">Static Mute a Single Finding (Python)</div>
+        <div class="code"><span class="lang">python</span>
+<span class="k">from</span> google.cloud <span class="k">import</span> securitycenter
+<span class="k">from</span> google.cloud.securitycenter_v1 <span class="k">import</span> Finding
+
+client = securitycenter.<span class="m">SecurityCenterClient</span>()
+
+<span class="c"># Set mute=MUTED on a specific finding</span>
+updated = client.<span class="m">set_mute</span>(
+  request={
+    <span class="s">"name"</span>: (
+      <span class="s">"organizations/123/sources/456"</span>
+      <span class="s">"/findings/abc123"</span>
+    ),
+    <span class="s">"mute"</span>: Finding.Mute.<span class="t">MUTED</span>
+  }
+)
+<span class="m">print</span>(<span class="s">"Muted:"</span>, updated.mute)
+</div>
+      </div>
+    </div>
+
+    <div class="g2">
+      <div>
+        <div class="card-title" style="margin-bottom: 10px;">Bulk Mute Existing Findings (Python)</div>
+        <div class="code"><span class="lang">python</span>
+<span class="c"># BulkMuteFindings returns a Long Running Operation</span>
+lro = client.<span class="m">bulk_mute_findings</span>(
+  request={
+    <span class="s">"parent"</span>: <span class="s">"organizations/123456789"</span>,
+    <span class="s">"filter"</span>: (
+      <span class="s">'severity="MEDIUM" AND '</span>
+      <span class="s">'resource.labels.environment="dev" AND '</span>
+      <span class="s">'state="ACTIVE"'</span>
+    )
+  }
+)
+
+<span class="c"># Wait for completion</span>
+response = lro.<span class="m">result</span>(timeout=<span class="n">300</span>)
+<span class="m">print</span>(<span class="s">"Muted count:"</span>, response.muted_count)
+</div>
+      </div>
+      <div>
+        <div class="card-title" style="margin-bottom: 10px;">Unmute a Finding (Override Dynamic Rule)</div>
+        <div class="code"><span class="lang">python</span>
+<span class="c"># Set UNMUTED — overrides any dynamic mute rule</span>
+<span class="c"># This finding will stay visible even if rule matches</span>
+updated = client.<span class="m">set_mute</span>(
+  request={
+    <span class="s">"name"</span>: (
+      <span class="s">"organizations/123/sources/456"</span>
+      <span class="s">"/findings/abc123"</span>
+    ),
+    <span class="s">"mute"</span>: Finding.Mute.<span class="t">UNMUTED</span>
+  }
+)
+<span class="m">print</span>(<span class="s">"Unmuted:"</span>, updated.mute)
+<span class="c"># → UNMUTED (overrides rule)</span>
+</div>
+      </div>
+    </div>
+
+    <div class="card-title" style="margin-bottom: 10px; margin-top: 4px;">List + Query Muted Findings (gcloud CLI)</div>
+    <div class="code"><span class="lang">gcloud</span>
+<span class="c"># List all mute rules in org</span>
+gcloud scc muteconfigs list <span class="o">--organization=</span><span class="n">123456789</span>
+
+<span class="c"># Create a mute rule</span>
+gcloud scc muteconfigs create dev-medium-mute \
+  <span class="o">--organization=</span><span class="n">123456789</span> \
+  <span class="o">--filter=</span><span class="s">'severity="MEDIUM" AND resource.labels.environment="dev"'</span> \
+  <span class="o">--description=</span><span class="s">"Suppress MEDIUM in dev environments"</span>
+
+<span class="c"># Query muted findings via API</span>
+gcloud scc findings list <span class="n">123456789</span> \
+  <span class="o">--filter=</span><span class="s">'state="ACTIVE" AND mute="MUTED"'</span> \
+  <span class="o">--format=</span><span class="s">"json"</span>
+
+<span class="c"># Bulk mute via REST</span>
+curl <span class="o">-X</span> POST \
+  https://securitycenter.googleapis.com/v1/organizations/<span class="n">123</span>/findings:bulkMute \
+  <span class="o">-H</span> <span class="s">"Authorization: Bearer $(gcloud auth print-access-token)"</span> \
+  <span class="o">-d</span> <span class="s">'{"filter": "severity=\"MEDIUM\" AND state=\"ACTIVE\""}'</span>
+    </div>
+  </div>
+
+  <!-- SCENARIOS -->
+  <div id="s-scenarios" class="section">
+    <div class="sh">
+      <div class="sh-icon">🧪</div>
+      <div><h2>Real-World Scenarios</h2><p>Common use cases and exactly how to implement them</p></div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-header">
+        <div class="scenario-num">01</div>
+        <div class="scenario-title">Suppress all findings in dev/test environments</div>
+        <div class="scenario-tag" style="background: #06b6d415; color: var(--dynamic-color); border: 1px solid #06b6d430;">Dynamic Rule</div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-prob">Dev environments constantly trigger OPEN_SSH_PORT, PUBLIC_IP_ADDRESS, and similar low-severity issues. You want to silence them without touching prod.</div>
+        <div class="code" style="font-size: 11px;"><span class="c"># Step 1: Create dynamic rule for future findings</span>
+filter: <span class="s">'resource.labels.environment="dev" OR resource.labels.environment="test"'</span>
+
+<span class="c"># Step 2: Bulk mute existing findings with same filter</span>
+client.<span class="m">bulk_mute_findings</span>(parent=<span class="s">"organizations/123"</span>,
+  filter=<span class="s">'resource.labels.environment="dev" OR resource.labels.environment="test"'</span>)
+
+<span class="c"># ✅ Result: All dev/test findings muted, prod unaffected</span>
+<span class="c"># ✅ Future dev findings auto-muted at creation</span></div>
+        <div class="info-box tip" style="margin-top: 12px; margin-bottom: 0;">
+          <span class="ib-head">💡 Tip</span>
+          Requires resources to be <strong>labeled</strong> consistently (environment=dev/test). This is why GCP resource labeling governance matters — mute rules depend on it.
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-header">
+        <div class="scenario-num">02</div>
+        <div class="scenario-title">Accepted risk exception — public IP on a specific VM</div>
+        <div class="scenario-tag" style="background: #f59e0b15; color: var(--static-color); border: 1px solid #f59e0b30;">Static Mute</div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-prob">A specific VM needs a public IP (bastion host). SHA keeps firing PUBLIC_IP_ADDRESS on it. The risk is accepted and documented in your risk register.</div>
+        <div class="code" style="font-size: 11px;"><span class="c"># Step 1: Static mute the specific finding</span>
+client.<span class="m">set_mute</span>(name=<span class="s">"orgs/123/sources/456/findings/bastion-vm-finding-id"</span>,
+  mute=Finding.Mute.<span class="t">MUTED</span>)
+
+<span class="c"># Step 2: Add security marks for audit trail</span>
+client.<span class="m">update_security_marks</span>(
+  security_marks={
+    <span class="s">"name"</span>: <span class="s">"orgs/.../findings/bastion-vm-finding-id/securityMarks"</span>,
+    <span class="s">"marks"</span>: {
+      <span class="s">"mute_reason"</span>: <span class="s">"accepted_risk_bastion_host"</span>,
+      <span class="s">"mute_approved_by"</span>: <span class="s">"ciso@company.com"</span>,
+      <span class="s">"mute_ticket"</span>: <span class="s">"RISK-4892"</span>,
+      <span class="s">"mute_expires"</span>: <span class="s">"2025-06-01"</span>
+    }
+  }
+)
+<span class="c"># ✅ Finding muted with full audit trail</span></div>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-header">
+        <div class="scenario-num">03</div>
+        <div class="scenario-title">Exception to a mute rule — force a finding visible despite a broad rule</div>
+        <div class="scenario-tag" style="background: #10b98115; color: var(--bulk-color); border: 1px solid #10b98130;">UNMUTED Override</div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-prob">You have a dynamic rule muting all MEDIUM findings in dev. But one specific finding in dev is actually a critical exception that needs to be seen — a mis-scoped SA key.</div>
+        <div class="code" style="font-size: 11px;"><span class="c"># The dynamic rule mutes everything in dev at MEDIUM</span>
+<span class="c"># But this SA key finding needs to remain visible</span>
+
+<span class="c"># Set UNMUTED — this OVERRIDES the dynamic rule</span>
+client.<span class="m">set_mute</span>(
+  name=<span class="s">"orgs/123/sources/456/findings/sa-key-finding-id"</span>,
+  mute=Finding.Mute.<span class="t">UNMUTED</span>
+)
+
+<span class="c"># ✅ Finding stays visible even though dynamic rule matches</span>
+<span class="c"># ✅ UNMUTED always wins over dynamic rule</span></div>
+      </div>
+    </div>
+
+    <div class="scenario">
+      <div class="scenario-header">
+        <div class="scenario-num">04</div>
+        <div class="scenario-title">Onboarding a legacy project — bulk suppress known noise</div>
+        <div class="scenario-tag" style="background: #10b98115; color: var(--bulk-color); border: 1px solid #10b98130;">Bulk Mute</div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-prob">You're onboarding a legacy GCP project to SCC. It immediately generates 2,000+ LOW and MEDIUM findings from years of technical debt. You need to clear these so the team can focus on real issues.</div>
+        <div class="code" style="font-size: 11px;"><span class="c"># Bulk mute all LOW findings in the legacy project</span>
+lro = client.<span class="m">bulk_mute_findings</span>(
+  parent=<span class="s">"organizations/123"</span>,
+  filter=(
+    <span class="s">'severity="LOW" AND '</span>
+    <span class="s">'resource.project_display_name="legacy-project" AND '</span>
+    <span class="s">'state="ACTIVE"'</span>
+  )
+)
+result = lro.<span class="m">result</span>(timeout=<span class="n">600</span>)  <span class="c"># LRO — wait for it</span>
+<span class="m">print</span>(<span class="s">f"Muted {result.muted_count} findings"</span>)
+
+<span class="c"># Then create dynamic rule so future LOW findings also muted</span>
+<span class="c"># until the team remediates the debt</span>
+filter: <span class="s">'severity="LOW" AND resource.project_display_name="legacy-project"'</span>
+
+<span class="c"># ✅ Clean slate. Team sees only HIGH/CRITICAL in legacy project.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GOTCHAS -->
+  <div id="s-gotchas" class="section">
+    <div class="sh">
+      <div class="sh-icon">💡</div>
+      <div><h2>Expert Gotchas & Nuances</h2><p>The things that will bite you in production if you don't know them</p></div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-01</div>
+      <div class="gotcha-content">
+        <strong>Dynamic rules are NOT retroactive — ever</strong>
+        <p>Creating a mute config with a filter does zero to your existing findings. It only silences future ones. You must separately call <code>BulkMuteFindings</code> with the same filter to handle existing findings. This is the #1 mistake when implementing mute strategies.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-02</div>
+      <div class="gotcha-content">
+        <strong>Deleting a dynamic rule does NOT unmute findings it muted</strong>
+        <p>If you delete a MuteConfig, every finding it auto-muted remains MUTED. The mute state is copied to the finding record at creation time. Deleting the rule has no retroactive effect. To unmute them, you need a <code>BulkMuteFindings</code> call with <code>mute=UNMUTED</code>.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-03</div>
+      <div class="gotcha-content">
+        <strong>UNMUTED is a stronger state than MUTED — it overrides rules</strong>
+        <p>If you explicitly set a finding to UNMUTED, it stays visible even if a dynamic mute rule matches it. UNMUTED is essentially a whitelist override. This is intentional — use it to punch exceptions through broad mute rules. But be careful: UNMUTED also persists across reactivation.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-04</div>
+      <div class="gotcha-content">
+        <strong>Mute state persists across INACTIVE → ACTIVE transitions</strong>
+        <p>A MUTED finding that resolves (goes INACTIVE) and reappears (goes ACTIVE) will still be MUTED. Your team won't be alerted. This is dangerous for critical findings that were temporarily muted. Always set expiry marks and audit them with a scheduled function.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-05</div>
+      <div class="gotcha-content">
+        <strong>No native mute expiry — DIY only</strong>
+        <p>SCC has no built-in TTL for mutes. If you mute something "temporarily," nothing will auto-unmute it. You must implement your own expiry system using security marks (<code>mute_expires</code>) + Cloud Scheduler + Cloud Function. This is not optional for a mature security posture.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-06</div>
+      <div class="gotcha-content">
+        <strong>Notification configs fire on MUTED findings too — if your filter doesn't exclude them</strong>
+        <p>If your Pub/Sub notification config filter is just <code>state="ACTIVE"</code>, it will also send notifications for MUTED findings when they change state. Add <code>AND mute="UNMUTED"</code> to your notification config filter to suppress muted finding events.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-07</div>
+      <div class="gotcha-content">
+        <strong>BulkMuteFindings is a Long Running Operation — don't timeout</strong>
+        <p>If you call <code>BulkMuteFindings</code> on a large org with thousands of findings, it returns an LRO that may take minutes. Don't assume it's synchronous. Always call <code>lro.result(timeout=X)</code> or poll the operation. Fire-and-forget invocations will miss failures.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-08</div>
+      <div class="gotcha-content">
+        <strong>Security marks on findings used for mute tracking are eventually consistent</strong>
+        <p>If you filter muted findings by <code>security_marks.marks.mute_expires</code>, there's a consistency delay of a few minutes after setting marks. Don't immediately query by marks right after writing them — results may be stale.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-09</div>
+      <div class="gotcha-content">
+        <strong>Mute rules have a scope — org vs folder vs project</strong>
+        <p>A MuteConfig created at the org level applies to all projects under the org. Created at folder level — only that folder's projects. Created at project level — only that project. A finding is only auto-muted by rules in its ancestor hierarchy. Cross-scope filtering (project filter on an org rule) still works — it just means the rule is evaluated against all org findings but only mutes those matching both the rule scope and the filter.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-10</div>
+      <div class="gotcha-content">
+        <strong>Muting doesn't affect BigQuery exports or compliance reports</strong>
+        <p>SCC BigQuery exports include ALL findings regardless of mute state. Muted findings appear in exports with their <code>mute</code> field set to MUTED. Compliance posture reports in SCC may also count muted findings depending on configuration. Muting is purely a UI/notification filter — the data is always there.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-11</div>
+      <div class="gotcha-content">
+        <strong>category filter in mute rules is source-scoped — always pair with source_display_name</strong>
+        <p>If you filter by <code>category="OPEN_SSH_PORT"</code> in a mute rule, it matches that string across ALL sources. If two different sources (SHA and a custom source) use the same category string, both get muted. Always add <code>AND source_display_name="Security Health Analytics"</code> when filtering by category.</p>
+      </div>
+    </div>
+
+    <div class="gotcha-item">
+      <div class="gotcha-num">G-12</div>
+      <div class="gotcha-content">
+        <strong>Max 1000 MuteConfigs per parent resource</strong>
+        <p>Each org/folder/project can have up to 1,000 mute configs. This sounds like a lot, but large enterprises with complex exception hierarchies can hit this. Design rules to be broad and use filter logic rather than creating one rule per exception.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">── SCC MUTE RULES — COMPLETE EXPERT REFERENCE ──</div>
+
+<script>
+  function show(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('s-' + name).classList.add('active');
+    event.target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Filter builder
+  const selected = new Set();
+  document.querySelectorAll('.fpill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      const val = pill.dataset.val;
+      if (selected.has(val)) {
+        selected.delete(val);
+        pill.classList.remove('selected');
+      } else {
+        selected.add(val);
+        pill.classList.add('selected');
+      }
+      const out = document.getElementById('filter-out');
+      if (selected.size === 0) {
+        out.textContent = 'Click conditions above to build a filter...';
+      } else {
+        out.textContent = [...selected].join('\nAND ');
+      }
+    });
+  });
+</script>
+</body>
+</html>
